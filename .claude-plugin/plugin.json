@@ -1,0 +1,10 @@
+{
+  "name": "pstack",
+  "description": "速く進みたいなら、まず深く掘り下げる。より少なく、より高品質なコードを書くためのスキル集 pstack の日本語版です。",
+  "author": {
+    "name": "Lauren Tan"
+  },
+  "homepage": "https://github.com/sa-kei728/pstack-jp",
+  "repository": "https://github.com/sa-kei728/pstack-jp",
+  "license": "MIT"
+}

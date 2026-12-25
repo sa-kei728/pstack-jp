@@ -1,0 +1,14 @@
+{
+  "name": "pstack-jp",
+  "description": "pstack の日本語版を配布するマーケットプレイス",
+  "owner": {
+    "name": "sa-kei728"
+  },
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "./",
+      "description": "速く進みたいなら、まず深く掘り下げる。より少なく、より高品質なコードを書くためのスキル集 pstack の日本語版です。"
+    }
+  ]
+}

@@ -21,7 +21,7 @@
 - スキル名、ファイル名、パス、コマンド、オプション、モデル名、設定キー、環境変数、URL
 - `description` 以外のfrontmatter
 - インラインコード(`` `…` ``)。ただし、`/poteto-mode fix this bug` のような、ユーザーが打ち込む依頼文の例は、スキル名を残して文章を訳します
-- インストールコマンド。このforkでは `backnotprop/pstack` を `sa-kei728/pstack-jp` に置き換えてあるので、本家の表記に戻しません
+- インストールコマンド。このforkでは `backnotprop/pstack` を `sa-kei728/pstack-jp` に、Claude Code用の `cursor/plugins` と `pstack@cursor-plugins` を `sa-kei728/pstack-jp` と `pstack@pstack-jp` に置き換えてあるので、本家の表記に戻しません
 - コードブロック。ただし、言語指定がないもの、`text`、`markdown`、`mermaid` のブロックは、中身が文章なら訳します。コマンドや出力例なら残します
 - `skills/`、`agents/`、`automations/` にある文書の見出し。「**poteto-mode** の Subagents セクション」のように、ほかのスキルから見出し名で参照されるためです。`README.md` という名前の文書だけは見出しも訳します
 - playbook名(Bug fix、Autopilot-full など)と原則名(Laziness Protocol、Prove It Works など)。名前をケバブケースにしてファイルを探す仕組みなので、訳すと見つからなくなります。必要なら初出で「Prove It Works(動くことを証明する)」のように意味を添えます

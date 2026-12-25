@@ -43,7 +43,7 @@ pstackに関するユーザーの質問に答え、そのまま送れるプロ�
 
 費用が心配なら、トークンがどこで使われるのか、どうすれば減らせるのかを伝える。pstackは、subagentとレビューパネルに追加のトークンを使う。減らすには、`/setup-pstack` を再実行し、より小さい予算か安いモデルを選ぶ。`auto` または `inherit-parent` に設定した役割はチャットのモデルで動くので、チャットがAutoや安いモデルで動いていればトークンの節約になる。subagentはパネルの項目1つにつき1つ動くので、パネルの一覧を短くすれば、動くsubagentも減る。`/poteto-mode` は、厳密さが必要な作業のために取っておく。
 
-pstackはCursor向けに作られているが、Claude Codeにも `/plugin marketplace add cursor/plugins`、続けて `/plugin install pstack@cursor-plugins` でインストールできる。Claude Codeでは、`/pstack:poteto-mode` のように、各コマンドに `pstack:` という接頭辞が付く。[Claude Codeアダプター](../../docs/harness/claude-code.md)がCursorでの名前を対応づける。BugbotやAutomationsなど、Cursorにしかない機能が必要な手順は、1行の注記を残してスキップされる。
+pstackはCursor向けに作られているが、Claude Codeにも `/plugin marketplace add sa-kei728/pstack-jp`、続けて `/plugin install pstack@pstack-jp` でインストールできる。Claude Codeでは、`/pstack:poteto-mode` のように、各コマンドに `pstack:` という接頭辞が付く。[Claude Codeアダプター](../../docs/harness/claude-code.md)がCursorでの名前を対応づける。BugbotやAutomationsなど、Cursorにしかない機能が必要な手順は、1行の注記を残してスキップされる。
 
 このミラーのスキルは、`npx skills add sa-kei728/pstack-jp` を使えば、ほかのハーネス(Claude Code、Codex、Pi、OpenCodeなど)でも動く。[`poteto-mode`](../poteto-mode/SKILL.md) のHarnessセクションが、Cursorのsubagent、質問、transcript、設定のパスを、そのハーネスのものに対応づける。Custom Modesと `/loop` はCursorの機能である。
 

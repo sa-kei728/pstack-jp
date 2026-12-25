@@ -4,7 +4,7 @@
 <p align="center">
   <b>sa-kei728/pstack-jp</b> は、<a href="https://github.com/backnotprop/pstack">backnotprop/pstack</a> を日本語話者向けに日本語化した fork です。スキル名とコマンドは本家と同じです。<br>
   本家の更新は毎週自動で取り込みます。仕組みは<a href="./.github/sync/README.md">本家の取り込み</a>にあります。以下の「このミラー」は backnotprop/pstack を指します。<br>
-  日本語版は、すぐ下の「インストール」の手順で入ります。ページ後半にある <code>/add-plugin</code> や <code>/plugin install</code> で入るのは、Cursor が公開している英語版です。
+  日本語版は、すぐ下の「インストール」の手順で入ります。ページ後半にある Cursor 用の <code>/add-plugin pstack</code> で入るのは、Cursor が公開している英語版です。
 </p>
 
 <p align="center">
@@ -45,7 +45,14 @@ npx skills add sa-kei728/pstack-jp
 
 CLI には、すべてのスキルが検索できる一覧で表示されます。使いたいスキルを選び、続けてエージェントを選びます。
 
-Antigravity では、pstack をプラグインとしてインストールすることもできます。その場合、スキルは `/pstack:<name>` と入力して使います。
+Claude Code では、pstack をプラグインとしてインストールすることもできます。専用の subagent(`poteto-agent` と `comment-sicko`)も一緒に入ります。その場合、スキルは `/pstack:<name>` と入力して使います。`npx skills add` と併用すると同じスキルが二重に入るので、どちらか一方を選んでください。
+
+```bash
+/plugin marketplace add sa-kei728/pstack-jp
+/plugin install pstack@pstack-jp
+```
+
+Antigravity でも、pstack をプラグインとしてインストールできます。その場合、スキルは `/pstack:<name>` と入力して使います。
 
 ```bash
 agy plugin install https://github.com/sa-kei728/pstack-jp
@@ -127,15 +134,13 @@ fork して、改良して、自分のものにしてください。PR を歓迎
 Claude Code の場合:
 
 ```bash
-/plugin marketplace add cursor/plugins
-/plugin install pstack@cursor-plugins
+/plugin marketplace add sa-kei728/pstack-jp
+/plugin install pstack@pstack-jp
 ```
 
-Claude Code は、サードパーティーのマーケットプレイスの自動更新をオフにしているため、pstack はインストールした時点のバージョンのままになります。オンにするには、`/plugin` を実行して **marketplaces** タブを開き、`cursor-plugins` を選択して **enable auto-update** を選びます。手動で1回だけ更新するには、`claude plugin update pstack@cursor-plugins` を実行します。
+Claude Code は、サードパーティーのマーケットプレイスの自動更新をオフにしているため、pstack はインストールした時点のバージョンのままになります。オンにするには、`/plugin` を実行して **marketplaces** タブを開き、`pstack-jp` を選択して **enable auto-update** を選びます。手動で1回だけ更新するには、`claude plugin update pstack@pstack-jp` を実行します。
 
 Claude Code はプラグインのコマンドとエージェントに接頭辞を付けるので、`/poteto-mode` は `/pstack:poteto-mode` になります。そのほかの Cursor の名前の対応は、すべて [Claude Code アダプター](./docs/harness/claude-code.md)にあります。Claude Code では、`/pstack:setup-pstack` がモデルの選択内容を `~/.claude/rules/pstack-models.md` に書き込みます。また、Bugbot や Automations など Cursor 専用の機能が必要なステップは、1行の注記を残してスキップされます。
-
-Claude Code がインストールするのは、リポジトリルートの [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) にある、生成された pstack のコピーです。この README とガイドも含まれます。pstack を変更したら、リポジトリルートで `node scripts/generate-pstack-harness-trees.mjs` を実行し、結果をコミットしてください。生成されたコピーが古い間は、CI が失敗します。
 
 ## はじめに
 

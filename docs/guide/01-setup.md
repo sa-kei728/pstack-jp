@@ -12,7 +12,7 @@ Cursorのチャットで次を実行します。
 
 プラグインがインストールされたことをCursorが知らせます。
 
-Claude Codeでは、`/plugin marketplace add cursor/plugins` を実行し、続けて `/plugin install pstack@cursor-plugins` を実行します。Claude Codeはプラグインのコマンドに接頭辞を付けるため、このガイドの各コマンドには `pstack:` が付きます。たとえば `/pstack:setup-pstack` となり、このコマンドはモデルのルールを `~/.claude/rules/pstack-models.md` に書き込みます。そのほかの違いは[Claude Codeアダプター](../harness/claude-code.md)で説明しています。
+Claude Codeでは、`/plugin marketplace add sa-kei728/pstack-jp` を実行し、続けて `/plugin install pstack@pstack-jp` を実行します。Claude Codeはプラグインのコマンドに接頭辞を付けるため、このガイドの各コマンドには `pstack:` が付きます。たとえば `/pstack:setup-pstack` となり、このコマンドはモデルのルールを `~/.claude/rules/pstack-models.md` に書き込みます。そのほかの違いは[Claude Codeアダプター](../harness/claude-code.md)で説明しています。
 
 ## モデルを選ぶ
 
