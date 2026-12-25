@@ -1,16 +1,16 @@
 ---
 name: principle-test-behavior-not-implementation
-description: "Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
+description: "テストを書く、変更する、残すと決めるときに適用する。コードの利用者が観測できることをアサートし、その振る舞いが壊れたら失敗し、内部だけが変わったときは通り続けるテストにする。"
 disable-model-invocation: true
 ---
 
 # Test Behavior, Not Implementation
 
-A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation.
+テストとは、コードの利用者がインターフェースを通じて観測できることについての主張である。観測できることとは、戻り値、エラー、読み戻せる状態、外部システムへの作用を指す。privateなヘルパー、内部の呼び出し順序、中間データは実装である。
 
-Judge each test against two imagined edits:
+どのテストも、次の2つの変更を想像して評価する。
 
-- **Break the behavior** (a wrong value, a skipped or doubled effect). If the test still passes, it proves nothing. The usual causes are a loose assertion, an expected value computed by the code under test, and an assertion on data the test built itself.
-- **Change the internals** and keep every observable result. If the test fails, it is pinned to the implementation.
+- **振る舞いを壊す**(値を間違える、作用が抜ける、二重に起きる)。それでもテストが通るなら、そのテストは何も証明していない。よくある原因は、緩いアサーション、テスト対象のコード自身に計算させた期待値、テストが自分で組み立てたデータへのアサーションである。
+- **内部を変える**が、観測できる結果はすべて保つ。これでテストが失敗するなら、そのテストは実装に縛られている。
 
-Keep a test that catches the first edit and survives the second. Rewrite or delete the rest. Drive the code through its public interface with a concrete input, and derive the expected value from the requirement. What an external service receives is behavior. A call to an internal helper is not. Pair "this never happens" with a case where it does happen. Assert the error type that callers branch on, not the message.
+1つ目の変更を検出し、2つ目の変更では壊れないテストを残す。それ以外は書き直すか削除する。具体的な入力を使い、公開インターフェースを通してコードを動かす。期待値は要件から導く。外部サービスが何を受け取るかは振る舞いである。内部ヘルパーの呼び出しは振る舞いではない。「これは決して起きない」というテストには、それが実際に起きるケースを組み合わせる。エラーはメッセージではなく、呼び出し側が分岐に使うエラー型をアサートする。

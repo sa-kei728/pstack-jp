@@ -1,38 +1,38 @@
-# The pstack guide
+# pstackガイド
 
-pstack works best when you stop micromanaging the agent. You describe what you want and how you'll know it's done. `/poteto-mode` picks the playbook, runs the other skills as the steps need them, and shows you the evidence. This guide teaches that habit with realistic prompts.
+pstackは、エージェントに細かく口出しするのをやめたときに最も力を発揮します。あなたは、何が欲しいのか、どうなれば完了なのかを説明します。`/poteto-mode` がplaybookを選び、各ステップの必要に応じてほかのスキルを実行し、証拠を見せます。このガイドでは、現実的なプロンプトを使ってその習慣を身につけます。
 
-Here's what you'll learn:
+学ぶ内容は次のとおりです。
 
-1. [Set up pstack](./01-setup.md). Install the plugin and pick your models.
-2. [Route work through `/poteto-mode`](./02-poteto-mode.md). Give it a goal and watch it pick a playbook.
-3. [Understand the code](./03-understand.md). A read-only investigation, then `/how`, `/why`, `/teach`, and `/recall` before you edit anything.
-4. [Design the change](./04-design.md). `/architect`, `/arena`, `/swarm`, `/interrogate`, prototypes, and plans before code locks in a shape.
-5. [Build and clean the change](./05-build-and-clean.md). The build playbooks, `/tdd`, `/unslop`, and `/no-comments`.
-6. [Verify and ship](./06-verify-and-ship.md). Prove behavior on the real app, formally verify what tests rarely reach, vet numbers with `/benchmark-checklist`, then open a focused PR and drive it to merged.
-7. [Run work while you sleep](./07-overnight.md). Trust before loops, an overnight contract, a decision log you can audit, and Projects and automations that scale past one agent.
-8. [Steer with principle names](./08-principles.md). The 24 names that redirect an agent mid-task.
-9. [Make it yours](./09-make-it-yours.md). Your own mode, `/correct` for repeated mistakes, and how to test a skill change.
-10. [Recipes and pitfalls](./10-recipes-and-pitfalls.md). Prompts to copy and mistakes to skip.
+1. [pstackをセットアップする](./01-setup.md)。プラグインをインストールし、モデルを選びます。
+2. [`/poteto-mode` に作業を振り分けさせる](./02-poteto-mode.md)。目的を伝え、playbookが選ばれる様子を見ます。
+3. [コードを理解する](./03-understand.md)。何かを編集する前に、読み取り専用の調査を行い、続いて `/how`、`/why`、`/teach`、`/recall` を使います。
+4. [変更を設計する](./04-design.md)。コードで形が固まる前に、`/architect`、`/arena`、`/swarm`、`/interrogate`、プロトタイプ、計画を使います。
+5. [変更を実装して整える](./05-build-and-clean.md)。実装用のplaybook、`/tdd`、`/unslop`、`/no-comments` を使います。
+6. [検証してリリースする](./06-verify-and-ship.md)。実際のアプリで振る舞いを証明し、テストがめったに届かない部分を形式検証し、`/benchmark-checklist` で数値を精査します。それから範囲を絞ったPRを作成し、マージまで進めます。
+7. [寝ている間に作業を進める](./07-overnight.md)。ループの前に築く信頼、夜間実行の取り決め、監査できる判断ログ、そして1つのエージェントを超えて規模を広げるProjectsとautomationsを扱います。
+8. [原則名で方向を修正する](./08-principles.md)。タスクの途中でエージェントの向きを変える24の名前です。
+9. [自分用にカスタマイズする](./09-make-it-yours.md)。自分用のモード、繰り返されるミスに対する `/correct`、スキルの変更をテストする方法を扱います。
+10. [レシピと落とし穴](./10-recipes-and-pitfalls.md)。コピーして使えるプロンプトと、避けたいミスです。
 
-Read the pages in order the first time. After that, each page stands alone.
+最初は順番に読んでください。その後は、どのページも単独で読めます。
 
-When you're stuck, or can't tell which skill fits, type [`/poteto-help`](../../skills/poteto-help/SKILL.md) with your question:
-
-```text
-/poteto-help which skill should i use to review this branch?
-```
-
-It answers, hands you a prompt to send, and links the skill or guide page the answer came from. It doesn't start the work, because a pstack run spends real tokens, so you send the prompt when you're ready. It runs only when you type it.
-
-## If you only remember one thing
-
-Give the agent a goal and a way to check it, in your own words:
+行き詰まったときや、どのスキルが合うのか分からないときは、[`/poteto-help`](../../skills/poteto-help/SKILL.md) に続けて質問を入力します。
 
 ```text
-/poteto-mode the export writes duplicate rows when a retry lands mid-run. repro first, then fix and verify.
+/poteto-help このブランチをレビューするには、どのスキルを使えばいい?
 ```
 
-You don't need to name a playbook or list skills. "repro first" and a checkable outcome are all the routing signal `/poteto-mode` needs. It matches the Bug fix playbook, copies the steps into a todo list, and calls the right skills as each step fires.
+質問に答え、送るべきプロンプトを渡し、答えの出どころであるスキルやガイドのページへのリンクを示します。作業は始めません。pstackの実行は実際にトークンを消費するので、準備ができたときに自分でプロンプトを送ります。`/poteto-help` が動くのは、あなたが入力したときだけです。
 
-Next: [Set up pstack](./01-setup.md).
+## 1つだけ覚えるなら
+
+エージェントに、目的とそれを確認する方法を、自分の言葉で伝えてください。
+
+```text
+/poteto-mode 実行の途中で再試行が入ると、エクスポートが重複行を書き込む。まず再現して、それから直して検証して。
+```
+
+playbookの名前を挙げたり、スキルを列挙したりする必要はありません。「まず再現して」という言葉と、確認できる結果があれば、`/poteto-mode` が振り分けに必要とする手がかりはそろいます。Bug fix playbookに該当すると判断し、ステップをTODOリストにコピーし、各ステップに入るたびに適切なスキルを呼び出します。
+
+次: [pstackをセットアップする](./01-setup.md)

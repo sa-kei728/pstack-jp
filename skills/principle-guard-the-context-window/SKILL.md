@@ -1,12 +1,12 @@
 ---
 name: principle-guard-the-context-window
-description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
+description: "大きな出力、長いファイル、繰り返しの読み込み、並列に任せる計画などで、コンテキストが埋まりつつあるときに適用する。量の多いものはsubagentに回し、メインスレッドには生データではなく要約を置く。"
 disable-model-invocation: true
 ---
 
 # Guard the Context Window
 
-**Why:** Context overflow degrades reasoning quality, creates compression artifacts, and halts progress.
+**理由:** コンテキストがあふれると、推論の質が落ち、圧縮による劣化が生じ、進行が止まる。
 
-**Pattern:**
-- **Size phases and cap scope.** Limit files per phase, set turn budgets, account for mechanism costs.
+**パターン:**
+- **フェーズの大きさを決め、範囲に上限を設ける。** フェーズごとのファイル数を制限し、ターン数の予算を決め、仕組みそのもののコストも計算に入れる。

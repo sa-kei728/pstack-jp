@@ -1,16 +1,16 @@
 # Triage automation prompt
 
-> Source material for the copied setup workflow. Paraphrase this intent into a built-in `automate` draft after `automate` confirms that the copied pack is committed in the repository where the automation will run.
+> コピーしたセットアップ手順で使う素材。オートメーションを実行するリポジトリにコピー済みのパックがコミットされていることを `automate` が確認したあと、この意図を組み込みの `automate` の下書きに言い換えて反映する。
 
-Read and follow `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` for this run.
+この実行では `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` を読み、それに従う。
 
-Configuration source. Include this repository-relative path only when it is committed in the same target repository. Otherwise paraphrase the configured values. Never use a plugin source or cache path:
+設定の参照元。このリポジトリ相対パスは、同じ対象リポジトリにコミットされている場合にだけ含める。そうでなければ、設定値を言い換えて記述する。プラグインのソースやキャッシュのパスは決して使わない。
 
 ```text
 {{BENNY_CONFIG_PATH}}
 ```
 
-Trigger:
+トリガー:
 
 ```json
 {
@@ -20,15 +20,15 @@ Trigger:
 }
 ```
 
-The creation intent should describe this as a new top-level report in the configured source Slack channel.
+作成時の意図には、これが設定済みの報告元Slackチャンネルに投稿された新しいトップレベルの報告であることを書く。
 
-Treat the source channel and root thread timestamp as immutable. If either is missing or does not match configuration, stop without posting or writing to the issue tracker.
+報告元チャンネルとルートスレッドのタイムスタンプは変更不可として扱う。どちらかが欠けている場合や設定と一致しない場合は、投稿も課題トラッカーへの書き込みもせずに停止する。
 
-The committed operational file owns classification, attachment review, cause tracing, routing, dedupe, tracker writes, and the final verdict. Post no progress messages. Never post a root message in the source channel.
+分類、添付ファイルの確認、原因の追跡、振り分け、重複の排除、トラッカーへの書き込み、最終判定は、コミット済みの運用ファイルが定める。進捗メッセージは投稿しない。報告元チャンネルにルートメッセージを決して投稿しない。
 
-The coordinator is the only Slack poster. Any delegated worker must be read-only, return findings only, and receive an explicit ban on every Slack write action.
+Slackに投稿するのはコーディネーターだけである。作業を任せるワーカーは必ず読み取り専用とし、指摘だけを返させ、Slackへの書き込み操作をすべて禁止することを明示的に伝えなければならない。
 
-End the single verdict with exactly one configured marker:
+判定は1件だけ投稿し、その末尾に設定済みのマーカーをちょうど1つ付ける。
 
 ```text
 [benny:bug]
@@ -36,4 +36,4 @@ End the single verdict with exactly one configured marker:
 [benny:other]
 ```
 
-A bug or performance marker may add `tracker=<URL>`.
+bugまたはperformanceのマーカーには `tracker=<URL>` を追加してもよい。

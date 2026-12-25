@@ -1,11 +1,11 @@
 ### Session pickup
 
-**You own the resume point. Read the prior trail, don't redo it.**
+**再開地点はあなたが責任を持つ。これまでの記録を読み、やり直さない。**
 
-1. Locate the prior trail. A local transcript in the active workspace's session directory (in Cursor, the `agent-transcripts/` directory the system prompt names. Other harnesses: see **Harness** in SKILL.md. Do not glob across every project's directory, that crosses workspace boundaries and reads private chats from unrelated projects), a cloud-agent URL, or a pushed branch. Read the metadata overview and last messages first, then scan back for the decision points. Parse a long transcript in a subagent and keep the reduced timeline in the main thread (the **principle-guard-the-context-window** skill). Pick each subagent's reasoning level for the job, per the Subagents section.
-2. Reconstruct operational state. The branch and worktree, what already landed (`git log`, `git diff` against the base), the open todos, the decisions made. The prior trail is authoritative input. Resist the bias to re-derive it.
-3. Diff done vs pending. Compare what shipped against what was planned, name the resume point, do not re-run the prior repro or redo completed work. A "let me verify from scratch" pass means you're treating the trail as untrustworthy when it's authoritative.
-4. Route the remaining work to the matching playbook and pick the verdict: continue the execution, ship a finished recommendation, ratify or override a prior conclusion, or postmortem a failed run. The pickup playbook ends here. The routed playbook owns the rest.
-5. Verify the inherited claims against the original goal on the real artifact (the **principle-prove-it-works** skill). A passing prior self-report is not the proof.
+1. これまでの記録を見つける。アクティブなワークスペースのセッションディレクトリにあるローカルの transcript(Cursor では、システムプロンプトが示す `agent-transcripts/` ディレクトリ。ほかのハーネスについては SKILL.md の **Harness** を参照。全プロジェクトのディレクトリをまたいで glob しない。ワークスペースの境界を越え、無関係なプロジェクトの非公開チャットを読むことになる)、クラウドエージェントの URL、または push 済みのブランチのいずれかである。まずメタデータの概要と最後のメッセージを読み、そのあとさかのぼって判断の分かれ目を探す。長い transcript は subagent で解析し、絞り込んだ時系列をメインスレッドに置く(**principle-guard-the-context-window** スキル)。各 subagent の推論レベルは、Subagents セクションに従って仕事に合わせて選ぶ。
+2. 作業の状態を復元する。ブランチと worktree、すでに取り込まれたもの(`git log`、ベースに対する `git diff`)、残っている todo、下された判断を把握する。これまでの記録は信頼すべき入力である。導き直したくなる傾向に抗う。
+3. 済んだことと残っていることを突き合わせる。リリースしたものを計画と比べ、再開地点を明示する。以前の再現手順を再実行したり、完了した作業をやり直したりしない。「最初から検証し直そう」という進め方は、信頼すべき記録を信頼できないものとして扱っていることを意味する。
+4. 残りの作業を該当する playbook に振り分け、判定を選ぶ。実行を続ける、出来上がった推奨をリリースする、以前の結論を追認するか覆す、失敗した実行を事後分析する、のいずれかである。この playbook はここで終わる。残りは振り分け先の playbook が受け持つ。
+5. 引き継いだ主張を、実際の成果物で当初の目標に照らして検証する(**principle-prove-it-works** スキル)。以前の自己申告が合格だったことは証明にならない。
 
-**Reply:** where the prior agent stopped, what you inherited vs redid (ideally nothing redone), the resume point, and the outcome.
+**Reply:** 前のエージェントがどこで止まったか、引き継いだものとやり直したもの(やり直しはないのが理想)、再開地点、結果。

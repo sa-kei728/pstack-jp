@@ -1,39 +1,39 @@
 ---
 name: setup-benny
-description: Configure Benny and prepare its triage and repro automations. Use when installing Benny or changing its Slack, tracker, repository, routing, control, model, or budget settings.
+description: "Bennyを設定し、トリアージ用と再現用のautomationを準備する。「Bennyを導入して」(\"install Benny\")、「Bennyの設定を変えて」(\"change Benny's settings\") のように、Bennyを導入するときや、Slack、トラッカー、リポジトリ、ルーティング、コントロール、モデル、予算の設定を変更するときに使う。"
 disable-model-invocation: true
 ---
 
 # Set up Benny
 
-Benny ships as a dormant automation pack inside pstack. The plugin manifest exposes only pstack's normal skill root; this file and the two operational files are not slash skills.
+Bennyは、休止状態のautomationパックとしてpstackに同梱されている。プラグインのマニフェストが公開するのはpstackの通常のスキルルートだけであり、このファイルと2つの運用ファイルはスラッシュスキルではない。
 
-The human enters setup by pointing Cursor at the pack's `FOR_AGENTS.md`. The bootstrap flow copies the whole pack into the target repository, then reads this file directly at `.cursor/automations/benny/skills/setup-benny/SKILL.md`.
+ユーザーは、パックの `FOR_AGENTS.md` をCursorに示してセットアップを始める。ブートストラップの流れでは、パック全体を対象リポジトリにコピーしてから、このファイルを `.cursor/automations/benny/skills/setup-benny/SKILL.md` から直接読む。
 
-Benny needs external configuration and two live Cursor automations.
+Bennyには、外部の設定と、稼働する2つのCursor automationが必要である。
 
-Do not create or update an automation until the user explicitly asks. Never put a secret value in plugin files, prompts, or committed configuration.
+ユーザーが明示的に依頼するまで、automationを作成または更新しない。シークレットの値を、プラグインのファイル、プロンプト、コミットされる設定に決して書かない。
 
 ## 1. Copy the pack and enable shared pstack skills
 
-Do this before asking for Benny configuration and before invoking the built-in `/automate` skill.
+この作業は、Bennyの設定について尋ねる前、かつ組み込みの `/automate` スキルを呼び出す前に行う。
 
-Ask which repository will run the automations. The source pack is the directory containing `FOR_AGENTS.md`. The destination is `<target-repository>/.cursor/automations/benny/`.
+どのリポジトリでautomationを実行するかを尋ねる。コピー元のパックは、`FOR_AGENTS.md` を含むディレクトリである。コピー先は `<target-repository>/.cursor/automations/benny/` である。
 
-Merge the entire source pack into the destination:
+コピー元のパック全体をコピー先にマージする。
 
-1. Create the destination when it is absent.
-2. Copy every source file to the same relative path.
-3. Preserve destination-only files. Never delete unrelated files during install or refresh.
-4. Keep user-owned configuration, feature maps, and routing maps outside the destination. Never overwrite them.
-5. When an existing source-managed file differs, inspect the diff and merge without discarding local edits. If ownership is ambiguous, stop and ask before replacing it.
-6. Verify that the destination contains `FOR_AGENTS.md`, this setup file, both operational files, their references, and the templates.
+1. コピー先がなければ作成する。
+2. コピー元のすべてのファイルを、同じ相対パスにコピーする。
+3. コピー先にしかないファイルは残す。導入時や更新時に、無関係なファイルを決して削除しない。
+4. ユーザーが所有する設定、機能マップ、ルーティングマップは、コピー先の外に置く。決して上書きしない。
+5. コピー元が管理する既存のファイルに差異がある場合は、diffを確認し、ローカルの編集を破棄せずにマージする。所有者があいまいな場合は、置き換える前に止まって尋ねる。
+6. コピー先に `FOR_AGENTS.md`、このセットアップファイル、2つの運用ファイル、それらの参照文書、テンプレートがそろっていることを検証する。
 
-If this file is already being read from the target destination, treat the copy as complete and run the same verification before continuing.
+このファイルをすでに対象のコピー先から読んでいる場合は、コピーは完了しているものとみなし、同じ検証を行ってから先に進む。
 
-Add pstack to the target repository's `.cursor/settings.json`. If the file or `.cursor` directory does not exist, create it.
+対象リポジトリの `.cursor/settings.json` にpstackを追加する。このファイルまたは `.cursor` ディレクトリがなければ作成する。
 
-Merge this entry into the existing JSON or JSONC:
+既存のJSONまたはJSONCに、次のエントリーをマージする。
 
 ```json
 {
@@ -43,9 +43,9 @@ Merge this entry into the existing JSON or JSONC:
 }
 ```
 
-Preserve every unrelated top-level setting and every other plugin entry. If `plugins.pstack` already exists, change only its `enabled` value. Preserve comments and valid JSONC syntax when the file uses JSONC. Validate the file after editing it.
+無関係なトップレベルの設定と、ほかのプラグインのエントリーはすべて残す。`plugins.pstack` がすでにある場合は、`enabled` の値だけを変更する。ファイルがJSONCを使っている場合は、コメントと有効なJSONC構文を保つ。編集後にファイルを検証する。
 
-Reload the target project or start a fresh agent rooted there. Verify that these shared pstack skills resolve from project scope:
+対象プロジェクトを再読み込みするか、そこをルートとして新しいエージェントを起動する。次の共有pstackスキルがプロジェクトスコープから解決されることを検証する。
 
 - `why`
 - `tdd`
@@ -57,209 +57,209 @@ Reload the target project or start a fresh agent rooted there. Verify that these
 - `principle-fix-root-causes`
 - `principle-prove-it-works`
 
-Do not count a skill loaded from the current session or a user-scoped plugin. The check must show that a fresh agent in the target repository receives pstack through project settings.
+現在のセッションやユーザースコープのプラグインから読み込まれたスキルは、数に入れない。この確認では、対象リポジトリの新しいエージェントがプロジェクト設定を通じてpstackを受け取ることを示さなければならない。
 
-If project-scoped plugin installation is unavailable or any shared dependency does not resolve, stop and explain the failure.
+プロジェクトスコープでのプラグイン導入が利用できない場合や、共有の依存スキルが1つでも解決されない場合は、止まって失敗の内容を説明する。
 
-The Benny files are read directly from `.cursor/automations/benny/`. Do not add that directory to a plugin manifest or expect its `SKILL.md` files to appear in the slash-skill list.
+Bennyのファイルは `.cursor/automations/benny/` から直接読まれる。このディレクトリをプラグインのマニフェストに追加しない。また、その中の `SKILL.md` がスラッシュスキルの一覧に現れることを期待しない。
 
-Tell the user that `.cursor/settings.json`, `.cursor/automations/benny/`, and any referenced secret-free configuration must be committed before either automation is enabled. Do not commit them unless the user asks.
+どちらかのautomationを有効にする前に、`.cursor/settings.json`、`.cursor/automations/benny/`、参照するシークレットを含まない設定をすべてコミットしておかなければならないことを、ユーザーに伝える。ユーザーから依頼されない限り、コミットしない。
 
-Once this check passes, live automation prompts may read the committed operational files by their stable repository-relative paths. They must not embed a plugin cache path or copy the file contents.
+この確認に合格したら、稼働するautomationのプロンプトは、コミット済みの運用ファイルをリポジトリからの安定した相対パスで読んでよい。プラグインキャッシュのパスを埋め込んだり、ファイルの内容をコピーしたりしてはならない。
 
 ## 2. Adapt the configuration
 
-Open these copied examples:
+コピーした次の例を開く。
 
 - `../../templates/configuration.example.yaml`
 - `../reproduce-and-fix-issues/references/feature-map.example.md`
 
-Create user-owned copies outside `.cursor/automations/benny/`. These are configuration files, not pack files. Example locations:
+ユーザーが所有するコピーを `.cursor/automations/benny/` の外に作成する。これらは設定ファイルであり、パックのファイルではない。置き場所の例は次のとおり。
 
-- Project config, such as `.cursor/benny/configuration.yaml`
-- Project feature map, such as `.cursor/benny/feature-map.md`
-- Project routing map, such as `.cursor/benny/routing.md`
-- User config, such as `~/.config/benny/configuration.yaml`
-- User feature map, such as `~/.config/benny/feature-map.md`
+- プロジェクトの設定。例: `.cursor/benny/configuration.yaml`
+- プロジェクトの機能マップ。例: `.cursor/benny/feature-map.md`
+- プロジェクトのルーティングマップ。例: `.cursor/benny/routing.md`
+- ユーザーの設定。例: `~/.config/benny/configuration.yaml`
+- ユーザーの機能マップ。例: `~/.config/benny/feature-map.md`
 
-Fill one feature-map section for every user-facing feature the automation may reproduce. Keep it at the user point of view. Do not freeze implementation details or current code paths in the map.
+automationが再現する可能性のあるユーザー向け機能ごとに、機能マップのセクションを1つ埋める。ユーザーの視点で書く。実装の詳細や現在のコードパスをマップに固定しない。
 
-Do not edit the copied examples. Pack refreshes may update source-managed files after conflict review, but they must never touch the user-owned copies.
+コピーした例は編集しない。パックの更新では、競合を確認したうえでコピー元が管理するファイルを更新してもよいが、ユーザーが所有するコピーには決して触れてはならない。
 
-Prefer committed, secret-free files in the target repository when a fresh automation checkout must read them. Otherwise paraphrase the required values into the live prompt. Reference a repository file only after the built-in `/automate` skill confirms that the file is committed in the repository where the automation runs.
+automationの新しいチェックアウトから読む必要がある場合は、シークレットを含まないファイルを対象リポジトリにコミットする方法を優先する。そうでない場合は、必要な値を稼働するプロンプトに言い換えて書く。リポジトリのファイルを参照するのは、automationを実行するリポジトリにそのファイルがコミットされていることを、組み込みの `/automate` スキルが確認してからにする。
 
-Use stable repository-relative paths for committed pack and configuration files. Never reference the plugin source directory or a plugin cache path from a live automation.
+コミット済みのパックと設定ファイルには、リポジトリからの安定した相対パスを使う。稼働するautomationから、プラグインのソースディレクトリやプラグインキャッシュのパスを決して参照しない。
 
 ## 3. Fill the required choices
 
-Ask for or confirm:
+次を尋ねるか、確認する。
 
-- Source Slack channel ID
-- Optional operations or status channel ID
-- Repository URL and default branch
-- Triage identity or Slack user ID
-- Issue tracker type, team, project, labels, and intake status
-- Tracker adapter skill or MCP actions
-- Optional routing map path
-- Required control skill name
-- Required user-facing feature-map path
-- Status emoji strings
-- Pull request URL format
-- Polling and effort budgets
-- Model slug for triage, repro, code work, and media review
+- 報告元のSlackチャンネルID
+- 運用またはステータス用のチャンネルID(任意)
+- リポジトリのURLとデフォルトブランチ
+- トリアージ用のIDまたはSlackユーザーID
+- イシュートラッカーの種類、チーム、プロジェクト、ラベル、受付時のステータス
+- トラッカーアダプターのスキルまたはMCPアクション
+- ルーティングマップのパス(任意)
+- 必須のコントロールスキル名
+- 必須のユーザー向け機能マップのパス
+- ステータス絵文字の文字列
+- PRのURL形式
+- ポーリングと作業量の予算
+- トリアージ、再現、コード作業、メディアレビューに使うモデルのslug
 
-Use only model slugs shown as available in the user's Cursor model picker or supported model list. Do not guess a slug and do not carry over a private default.
+ユーザーのCursorのモデルピッカーまたは対応モデル一覧に、利用可能と表示されているモデルのslugだけを使う。slugを推測せず、非公開のデフォルト値も引き継がない。
 
-The source channel, triage identity, repository, tracker adapter, control skill, and feature map must be explicit. Fail setup if any required value stays ambiguous.
+報告元チャンネル、トリアージ用のID、リポジトリ、トラッカーアダプター、コントロールスキル、機能マップは、明示されていなければならない。必須の値が1つでもあいまいなままなら、セットアップを失敗とする。
 
-Use pstack's `unslop` skill on the final automation names, descriptions, and prompt shims before saving them.
+automationの最終的な名前、説明、プロンプトのシムは、保存する前にpstackの `unslop` スキルにかける。
 
 ## 4. Check integration capabilities
 
-The triage automation needs:
+トリアージ用automationには、次が必要である。
 
-- Read access to the configured source Slack channel and its threads
-- Thread-reply access in that channel
-- Attachment metadata and file download access when reports include media
-- Search, read, create, and update access through the configured issue-tracker adapter
+- 設定した報告元のSlackチャンネルとそのスレッドの読み取り権限
+- そのチャンネルでのスレッド返信の権限
+- 報告にメディアが含まれる場合の、添付ファイルのメタデータとファイルダウンロードの権限
+- 設定したイシュートラッカーアダプターを通じた検索、読み取り、作成、更新の権限
 
-The repro automation needs:
+再現用automationには、次が必要である。
 
-- Read access to the source thread
-- Thread-reply access in the source channel
-- Optional post and edit access in the configured operations channel
-- Repository read and history access
-- A pull request action that can open a draft pull request
-- The configured control-adapter skill
+- 報告元スレッドの読み取り権限
+- 報告元チャンネルでのスレッド返信の権限
+- 設定した運用チャンネルでの投稿と編集の権限(任意)
+- リポジトリの読み取りと履歴の参照権限
+- ドラフトPRを開けるPRアクション
+- 設定したコントロールアダプターのスキル
 
-Prefer configured Cursor Slack actions for reads and posts. The optional `BENNY_SLACK_BOT_TOKEN` may fill a narrow gap such as editing one operations status message or downloading an attachment. Store the value in a secret manager or environment, not in YAML.
+読み取りと投稿には、設定済みのCursorのSlackアクションを優先する。運用ステータスのメッセージ1件の編集や添付ファイルのダウンロードなど、限られた不足を補うために、任意の `BENNY_SLACK_BOT_TOKEN` を使ってもよい。値はYAMLではなく、シークレットマネージャーまたは環境に保存する。
 
-Do not use undocumented integration endpoints.
+文書化されていない連携エンドポイントを使わない。
 
 ## 5. Prepare the routing map
 
-If the user wants reroutes or owner pings:
+ユーザーが転送や担当者へのメンションを望む場合は、次を行う。
 
-1. Copy `../triage-issue-reports/references/routing.example.md` outside `.cursor/automations/benny/`.
-2. Replace every placeholder with public or organization-local values.
-3. Keep owner pings off by default.
-4. Allow a ping only for a configured feature owner or a confirmed likely regression author.
+1. `../triage-issue-reports/references/routing.example.md` を `.cursor/automations/benny/` の外にコピーする。
+2. すべてのプレースホルダーを、公開されている値または組織内の値に置き換える。
+3. 担当者へのメンションは、デフォルトで無効のままにする。
+4. メンションを許可するのは、設定済みの機能担当者か、リグレッションを起こした可能性が高いと確認された作成者に対してだけにする。
 
-If no routing map is configured, triage may classify a report but must not guess a destination or owner.
+ルーティングマップが設定されていない場合、トリアージは報告を分類してもよいが、転送先や担当者を推測してはならない。
 
 ## 6. Verify the control adapter
 
-Read `../reproduce-and-fix-issues/references/control-adapter.md` and the user's completed feature map.
+`../reproduce-and-fix-issues/references/control-adapter.md` と、ユーザーが完成させた機能マップを読む。
 
-Confirm that the named skill can:
+指定されたスキルが次を行えることを確認する。
 
-- Bring up the target app
-- Navigate every mapped feature through the real UI
-- Exercise mapped states through declared adapter actions
-- Inspect state without forcing the result
-- Capture screenshots
-- Start and stop a recording
-- Clean up its processes and temporary data
+- 対象のアプリを起動する
+- マップに載っているすべての機能へ、実際のUIを通じて移動する
+- マップに載っている状態を、宣言されたアダプターの操作で動かす
+- 結果を強制せずに状態を調べる
+- スクリーンショットを撮る
+- 録画を開始し、停止する
+- 自身のプロセスと一時データを片付ける
 
-If any capability is missing, leave the repro automation disabled. It must fail closed rather than claim a reproduction it did not perform.
+1つでも欠けている機能があれば、再現用automationを無効のままにする。実行していない再現を主張するのではなく、fail closed(安全側に倒して停止)しなければならない。
 
 ## 7. Prepare the live automations
 
-Ask whether this is first-time creation or configuration of existing automations.
+初回の作成か、既存のautomationの設定かを尋ねる。
 
-Read `../../FOR_AGENTS.md` from the copied pack as the primary user-intent source for either path. Use it to understand the two triggers, tools, instructions, outcomes, and shared rules.
+どちらの場合も、コピーしたパックの `../../FOR_AGENTS.md` を、ユーザーの意図を示す主な情報源として読む。2つのトリガー、ツール、指示、結果、共通ルールを理解するために使う。
 
 ### First-time creation
 
-Create one automation at a time.
+automationは1つずつ作成する。
 
-For each automation:
+automationごとに、次を行う。
 
-1. Read the matching copied prompt template as secondary internal source material.
-2. Turn `FOR_AGENTS.md`, the finished Benny configuration, and the template intent into a complete natural-language request.
-3. Tell the live prompt to read and follow its exact committed operational file under `.cursor/automations/benny/`.
-4. Use the stable repository-relative path, not a plugin source or cache path. Do not copy the operational file contents into the live prompt.
-5. Read and follow the built-in `automate` skill.
-6. Let `automate` discover Slack channels, the repository, and connected integrations.
-7. Let `automate` confirm that the copied pack and any referenced configuration files are committed in the same repository where the automation will run.
-8. Let `automate` show its draft table, obtain approval, ask readiness, and open the Automations editor.
-9. Finish the editor handoff for this automation before starting the next one.
+1. コピーした中から対応するプロンプトテンプレートを、補助的な内部資料として読む。
+2. `FOR_AGENTS.md`、完成したBennyの設定、テンプレートの意図を、自然言語による完全な依頼文にまとめる。
+3. 稼働するプロンプトに、`.cursor/automations/benny/` 以下にあるコミット済みの該当する運用ファイルを読んで従うよう指示する。
+4. プラグインのソースやキャッシュのパスではなく、リポジトリからの安定した相対パスを使う。運用ファイルの内容を稼働するプロンプトにコピーしない。
+5. 組み込みの `automate` スキルを読んで従う。
+6. Slackチャンネル、リポジトリ、接続済みの連携は、`automate` に見つけさせる。
+7. コピーしたパックと参照する設定ファイルが、automationを実行するのと同じリポジトリにコミットされていることを、`automate` に確認させる。
+8. 下書きの表の提示、承認の取得、準備ができたかの確認、Automationsエディターを開く操作は、`automate` に行わせる。
+9. このautomationのエディターへの引き継ぎを終えてから、次のautomationを始める。
 
-Give `automate` this complete triage intent, filled from configuration:
+`automate` に、次のトリアージの意図を、設定の値で埋めて漏れなく渡す。
 
-- Name `benny-triage`.
-- Read and follow `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` for every run.
-- Trigger on each new top-level report in the configured source Slack channel.
-- Read the triggering thread and reply only inside it.
-- Use the configured issue-tracker integration.
-- Classify, inspect evidence, trace cause, dedupe, and create only clear new bugs.
-- End one thread-only verdict with the configured `[benny:bug]`, `[benny:performance]`, or `[benny:other]` marker and optional tracker URL.
-- Never post a source-channel root message.
+- 名前は `benny-triage` とする。
+- 実行のたびに `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` を読んで従う。
+- 設定した報告元のSlackチャンネルに、トップレベルの新しい報告が投稿されるたびに起動する。
+- 起動元のスレッドを読み、その中でだけ返信する。
+- 設定したイシュートラッカー連携を使う。
+- 分類し、証拠を調べ、原因をたどり、重複を確認し、明確な新規のバグだけを作成する。
+- スレッド内だけに投稿する1件の判定の末尾に、設定した `[benny:bug]`、`[benny:performance]`、`[benny:other]` のいずれかのマーカーと、任意でトラッカーのURLを付ける。
+- 報告元チャンネルのルートにメッセージを決して投稿しない。
 
-After the triage editor handoff is complete, give `automate` this complete repro and fix intent:
+トリアージ用のエディターへの引き継ぎが完了したら、`automate` に、次の再現と修正の意図を漏れなく渡す。
 
-- Name `benny-reproduce`.
-- Read and follow `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md` for every run.
-- Trigger on the same new top-level reports in the configured source Slack channel.
-- Use the configured repository and default branch.
-- Read the source thread and reply only inside it.
-- Include pull request creation and the configured tracker, control-adapter, and feature-map requirements. Paraphrase mapped user paths and states unless `automate` confirms an eligible committed file in the same repository.
-- Wait for a trusted triage marker before acting.
-- Reproduce the exact symptom twice through the mapped real UI and capture evidence.
-- Verify an existing fix without authoring over it.
-- Attempt an optional bounded fix only after confirmed repro, then open a draft pull request when proof and checks pass.
-- Never post a source-channel root message.
+- 名前は `benny-reproduce` とする。
+- 実行のたびに `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md` を読んで従う。
+- 設定した報告元のSlackチャンネルに投稿される、同じトップレベルの新しい報告で起動する。
+- 設定したリポジトリとデフォルトブランチを使う。
+- 報告元スレッドを読み、その中でだけ返信する。
+- PRの作成と、設定したトラッカー、コントロールアダプター、機能マップの要件を含める。同じリポジトリに参照可能なコミット済みファイルがあることを `automate` が確認した場合を除き、マップに載っているユーザーの経路と状態は言い換えて書く。
+- 信頼できるトリアージのマーカーを待ってから動く。
+- マップに載っている実際のUIを通じて、報告どおりの症状を2回再現し、証拠を取得する。
+- 既存の修正は、上書きする修正を書かずに検証する。
+- 任意の、範囲を限定した修正は、再現を確認してから試みる。証明とチェックに合格したら、ドラフトPRを開く。
+- 報告元チャンネルのルートにメッセージを決して投稿しない。
 
-Do not duplicate `automate`'s Slack, repository, integration, completeness, authentication, draft-review, approval, readiness, or editor-handoff work.
+Slack、リポジトリ、連携、完全性、認証、下書きのレビュー、承認、準備の確認、エディターへの引き継ぎについて、`automate` が行う作業を重複して行わない。
 
 ### Existing automations
 
-The built-in `automate` skill is creation-only. Do not use it to search for, inspect, or update existing automations.
+組み込みの `automate` スキルは作成専用である。既存のautomationの検索、調査、更新には使わない。
 
-Finish configuration, routing, control-adapter, and feature-map validation. Then give the user this concise editor checklist.
+設定、ルーティング、コントロールアダプター、機能マップの検証を終える。その後、次の簡潔なエディター用チェックリストをユーザーに渡す。
 
-For the existing triage automation, update:
+既存のトリアージ用automationでは、次を更新する。
 
-- Name and description
-- Direct instruction to read `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md`
-- New top-level Slack report trigger and source channel
-- Slack thread read and reply capabilities
-- Issue-tracker integration
-- Paraphrased triage instructions, thread-only rule, and Benny verdict markers
+- 名前と説明
+- `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` を読むという直接の指示
+- Slackのトップレベルの新しい報告によるトリガーと、報告元チャンネル
+- Slackスレッドの読み取りと返信の機能
+- イシュートラッカー連携
+- 言い換えたトリアージの指示、スレッド内だけに投稿するルール、Bennyの判定マーカー
 
-For the existing repro automation, update:
+既存の再現用automationでは、次を更新する。
 
-- Name and description
-- Direct instruction to read `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md`
-- Matching Slack trigger and source channel
-- Repository and default branch
-- Slack thread read and reply capabilities
-- Pull request action
-- Tracker, control-adapter, and feature-map requirements
-- Paraphrased marker wait, evidence, verification, and bounded-fix instructions
+- 名前と説明
+- `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md` を読むという直接の指示
+- 対応するSlackトリガーと報告元チャンネル
+- リポジトリとデフォルトブランチ
+- Slackスレッドの読み取りと返信の機能
+- PRアクション
+- トラッカー、コントロールアダプター、機能マップの要件
+- 言い換えた、マーカーの待機、証拠、検証、範囲を限定した修正の指示
 
-Ask the user to update each existing automation directly in its Automations editor. Do not create replacements or duplicates.
+既存の各automationを、それぞれのAutomationsエディターで直接更新するようユーザーに依頼する。置き換え用や重複するautomationを作成しない。
 
 ### Creation boundary
 
-Never call a direct automation backend service or backend automation tool. Never use a browser URL that carries draft fields. Never build or open a Cursor protocol deep link. For new automations, the only finish path is the built-in `automate` skill's reviewed Automations editor handoff.
+automationのバックエンドサービスやバックエンドのautomationツールを、決して直接呼び出さない。下書きのフィールドを含むブラウザーURLを決して使わない。Cursorプロトコルのディープリンクを決して組み立てたり開いたりしない。新しいautomationを完成させる唯一の経路は、組み込みの `automate` スキルによる、レビュー済みのAutomationsエディターへの引き継ぎである。
 
-Do not enable either automation until the thread-safety test passes after the editor save.
+エディターで保存した後、スレッドの安全性テストに合格するまで、どちらのautomationも有効にしない。
 
 ## 8. Test thread safety
 
-Use a test channel or a harmless test report.
+テスト用チャンネルか、無害なテスト報告を使う。
 
-Before testing, confirm that the target repository's `.cursor/settings.json`, `.cursor/automations/benny/`, and every referenced secret-free configuration file are committed on the branch used by the automation checkout. Confirm that both live prompts point at their exact committed operational files. If any check fails, stop. Tell the user that the automation cannot be enabled yet.
+テストの前に、対象リポジトリの `.cursor/settings.json`、`.cursor/automations/benny/`、参照するシークレットを含まない設定ファイルがすべて、automationのチェックアウトが使うブランチにコミットされていることを確認する。稼働する両方のプロンプトが、コミット済みの該当する運用ファイルを正確に指していることを確認する。1つでも確認に失敗したら止まる。automationをまだ有効にできないことをユーザーに伝える。
 
-Verify:
+次を検証する。
 
-1. Triage stores the root `thread_ts` and posts exactly one verdict as a reply.
-2. The verdict contains one configured marker.
-3. Repro accepts the marker only from the configured triage identity.
-4. Repro keeps the same immutable source coordinates.
-5. No source-channel root message appears.
-6. A delegated worker cannot use any Slack write action.
-7. Missing coordinates, a deleted parent, or a failed preflight produces no post and no tracker issue.
+1. トリアージがルートの `thread_ts` を保存し、判定をちょうど1件、返信として投稿する。
+2. 判定に、設定したマーカーが1つ含まれている。
+3. 再現用automationが、設定したトリアージ用のIDからのマーカーだけを受け入れる。
+4. 再現用automationが、同じ不変の報告元座標を保つ。
+5. 報告元チャンネルのルートにメッセージが現れない。
+6. 作業を任されたワーカーが、Slackへの書き込みアクションを一切使えない。
+7. 座標の欠落、親メッセージの削除、事前確認の失敗があった場合に、投稿もトラッカーのイシューも作られない。
 
-Enable normal traffic only after all seven checks pass.
+7つの確認すべてに合格してから、通常のトラフィックを有効にする。

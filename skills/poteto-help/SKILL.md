@@ -1,165 +1,165 @@
 ---
 name: poteto-help
-description: Guides users through pstack setup, /poteto-mode, and picking the skill, playbook, or principle for a task. Type /poteto-help with a question.
+description: "pstackのセットアップ、/poteto-mode の使い方、タスクに合うスキル・playbook・原則の選び方を案内する。「どのスキルを使えばいい?」(\"which skill should i use\") のような質問を添えて /poteto-help と入力する。"
 disable-model-invocation: true
 ---
 
 # Poteto help
 
-Answer the user's question about pstack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a pstack run spends real tokens, so let them send the prompt.
+pstackに関するユーザーの質問に答え、そのまま送れるプロンプトを渡し、答えの出どころのファイルへリンクする。使い方の質問に対しては、作業を始めない。ユーザーが尋ねたのは方法であり、pstackの実行は実際にトークンを消費するので、プロンプトはユーザー自身に送ってもらう。
 
-A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [`poteto-mode`](../poteto-mode/SKILL.md), do the work under it, and mention once that a Custom Mode keeps it on.
+「pstackを使ってこのバグを直して」(use pstack to fix this bug) のように作業を頼むメッセージは、使い方の質問ではない。[`poteto-mode`](../poteto-mode/SKILL.md) を読み、それに従って作業し、Custom Modeにすれば有効なままになることを一度だけ伝える。
 
-This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path.
+このファイルは、質問と、答えが載っているスキルやガイドのページとを対応づける。詳細はそれらのファイル側にある。案内先のファイルは引用する前に読み、この対応表と食い違うときは案内先のファイルを信頼する。ここのリンクはインストール済みのプラグイン内を指しており、ユーザーが開けないことがある。そのため、ユーザーにはファイルの公開版を示す。URLは `https://github.com/cursor/plugins/blob/main/pstack/` の後ろにファイルのパスを付けたものになる。
 
 ## Find out what they need
 
-Infer the need from the message and the conversation. A named situation, such as "which skill reviews a PR?", goes straight to its section. If the need is still unclear, ask one multiple-choice question with these options, then answer only the section they pick:
+メッセージと会話から、何が必要なのかを推測する。「PRをレビューするのはどのスキル?」(which skill reviews a PR?) のように状況が具体的なら、該当するセクションへ直行する。それでも分からなければ、次の選択肢で選択式の質問を1つだけし、選ばれたセクションについてだけ答える。
 
-- Get set up
-- Start a task with `/poteto-mode`
-- Pick a skill for a situation
-- Fix a run that went wrong
-- Make pstack my own
+- セットアップする
+- `/poteto-mode` でタスクを始める
+- 状況に合うスキルを選ぶ
+- うまくいかなかった実行を立て直す
+- pstackを自分用にする
 
-Check the state that changes the answer, and mention it only when it does:
+答えを左右する状態を確認し、実際に答えが変わるときだけ言及する。
 
-- No pstack settings file (`~/.cursor/rules/pstack-models.mdc` in Cursor, `~/.claude/rules/pstack-models.md` in Claude Code, `~/.agents/pstack-models.md` in other harnesses) means `/setup-pstack` hasn't run for this user, so every role uses its default model.
-- No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/create-verification-skill` when the question is about proving a change works.
-- No formal verification skill in the project means no property is checked past what tests reach. Mention `/create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `/maintain-formal-verification-skill` if the question touches that code.
+- pstackの設定ファイル(Cursorでは `~/.cursor/rules/pstack-models.mdc`、Claude Codeでは `~/.claude/rules/pstack-models.md`、ほかのハーネスでは `~/.agents/pstack-models.md`)がなければ、このユーザーはまだ `/setup-pstack` を実行しておらず、すべての役割がデフォルトのモデルを使う。
+- プロジェクトに `verify-*` スキルもほかのアプリ用ハーネスもなければ、エージェントにはスクリプトでアプリを操作する手段がない。変更が動くことの証明に関する質問なら、`/create-verification-skill` を紹介する。
+- プロジェクトに形式検証スキルがなければ、テストが届く範囲を超えて検査されている性質はない。競合状態、不変条件など、テストではめったに踏まないケースに関する質問なら、`/create-formal-verification-skill` を紹介する。形式検証スキルがあり、最後に同期したと記録されているコミットより後に対象のコードが変わっている場合は、質問がそのコードに関わるなら `/maintain-formal-verification-skill` を紹介する。
 
-When the model rule is missing and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
+モデルのルールがなく、それが問題になるときは、役割ごとのモデルと推論予算を今選びたいかをユーザーに尋ねる。問題になるのは、ユーザーが初めて使うとき、質問がセットアップや費用に関するとき、または答えがどのモデルで動くかに左右されるときである。尋ねるのは1つのチャットにつき最大1回とする。何が必要なのかも分からない場合は、両方の質問をまとめて尋ねる。選択肢は2つ示す。
 
-- Now: give them `/setup-pstack` to type, and answer their question too.
-- Later: answer their question, and add one line saying every role keeps its default model until they run `/setup-pstack`.
+- 今選ぶ: 入力するコマンドとして `/setup-pstack` を渡し、質問にも答える。
+- 後で選ぶ: 質問に答え、`/setup-pstack` を実行するまではすべての役割がデフォルトのモデルのままであることを1行添える。
 
 ## Get set up
 
-1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar. Outside Cursor, run `npx skills add backnotprop/pstack` and pick the skills.
-2. Run [`/setup-pstack`](../setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
-3. Start a real task with `/poteto-mode`, a goal, and a check that can pass or fail.
+1. チャットで `/add-plugin pstack` を実行するか、サイドバーのCustomizeからインストールする。Cursor以外では `npx skills add sa-kei728/pstack-jp` を実行し、スキルを選ぶ。
+2. [`/setup-pstack`](../setup-pstack/SKILL.md) を実行する。推論予算を尋ね、各役割にモデルを割り当て、ルールを書き出す。ルールは新しいチャットに適用される。続いて、プロジェクト用の検証スキルと形式検証スキルの生成を、それぞれ一度ずつ提案する。プロジェクトにすでにあるものは提案しない。
+3. `/poteto-mode` に、目標と、合否を判定できるチェックを添えて、実際のタスクを始める。
 
-Installing changes nothing until the user invokes a skill. Only `/setup-pstack` loads from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+インストールしただけでは、ユーザーがスキルを呼び出すまで何も変わらない。ユーザーの言葉から読み込まれるのは `/setup-pstack` だけである。詳細は[README](../../README.md)と[ガイドの1ページ目](../../docs/guide/01-setup.md)にある。[`references/prompting.md`](references/prompting.md) に従って、最初のプロンプトの文面を一緒に考えることを申し出る。
 
-If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `/setup-pstack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/poteto-mode` for work that needs rigor.
+費用が心配なら、トークンがどこで使われるのか、どうすれば減らせるのかを伝える。pstackは、subagentとレビューパネルに追加のトークンを使う。減らすには、`/setup-pstack` を再実行し、より小さい予算か安いモデルを選ぶ。`auto` または `inherit-parent` に設定した役割はチャットのモデルで動くので、チャットがAutoや安いモデルで動いていればトークンの節約になる。subagentはパネルの項目1つにつき1つ動くので、パネルの一覧を短くすれば、動くsubagentも減る。`/poteto-mode` は、厳密さが必要な作業のために取っておく。
 
-pstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. There, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
+pstackはCursor向けに作られているが、Claude Codeにも `/plugin marketplace add cursor/plugins`、続けて `/plugin install pstack@cursor-plugins` でインストールできる。Claude Codeでは、`/pstack:poteto-mode` のように、各コマンドに `pstack:` という接頭辞が付く。[Claude Codeアダプター](../../docs/harness/claude-code.md)がCursorでの名前を対応づける。BugbotやAutomationsなど、Cursorにしかない機能が必要な手順は、1行の注記を残してスキップされる。
 
-This mirror's skills also work in other harnesses (Claude Code, Codex, Pi, OpenCode, and others) through `npx skills add backnotprop/pstack`. The Harness section of [`poteto-mode`](../poteto-mode/SKILL.md) maps Cursor's subagent, question, transcript, and settings paths to the harness's own. Custom Modes and `/loop` are Cursor features.
+このミラーのスキルは、`npx skills add sa-kei728/pstack-jp` を使えば、ほかのハーネス(Claude Code、Codex、Pi、OpenCodeなど)でも動く。[`poteto-mode`](../poteto-mode/SKILL.md) のHarnessセクションが、Cursorのsubagent、質問、transcript、設定のパスを、そのハーネスのものに対応づける。Custom Modesと `/loop` はCursorの機能である。
 
 ## Start a task with `/poteto-mode`
 
-`/poteto-mode` matches the task to a playbook, copies the playbook's steps into the todo list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-poteto-mode.md) has examples.
+`/poteto-mode` は、タスクに合うplaybookを選び、その手順をtodoリストにコピーし、手順で必要になったときにほかのスキルを実行する。良いプロンプトは、目標と、完了をどう見分けるかを述べる。スキルは列挙しない。手書きの手順は、playbookなら守られるはずの手順を落としたり、順序を入れ替えたりしがちだからである。文面を考える手伝いをする前に、[`references/prompting.md`](references/prompting.md) を読む。例は[ガイドの2ページ目](../../docs/guide/02-poteto-mode.md)にある。
 
-Whether `/poteto-mode` stays on depends on how the user starts it:
+`/poteto-mode` が有効なままになるかどうかは、ユーザーの始め方で決まる。
 
-- Enter on `/poteto-mode` attaches the skill to one message. It fades as the chat moves on.
-- Option+Enter on Mac or Alt+Enter on Windows, or Use as Mode from the skill entry, makes it a Custom Mode. It stays in context every turn until the user exits the mode, and it stays out of casual turns.
-- Cursor's docs list Custom Modes in the Agents Window and the CLI. Elsewhere, start each new task with `/poteto-mode`.
+- `/poteto-mode` でEnterを押すと、スキルは1つのメッセージに添付される。チャットが進むにつれて効果は薄れる。
+- MacでOption+Enter、WindowsでAlt+Enterを押すか、スキルの項目からUse as Modeを選ぶと、Custom Modeになる。ユーザーがモードを終了するまで毎ターンコンテキストに残り、気軽なやり取りのターンには介入しない。
+- Cursorのドキュメントでは、Custom Modesを使える場所としてAgents WindowとCLIが挙げられている。それ以外の場所では、新しいタスクを毎回 `/poteto-mode` で始める。
 
-Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `/poteto-mode` already uses `poteto-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it with `subagent_type: "poteto-agent"`.
+この話題が出たら、[Cursorのスキルのドキュメント](https://cursor.com/docs/skills)へリンクする。チャットの途中で「new task」(新しいタスク)と言うと、モードはplaybookを新たに選び直す。`/poteto-mode` は、playbookの手順で起動するsubagentに、すでに `poteto-agent` を使っている。自分で起動するsubagentにも同じスタイルで動いてほしいときは、`subagent_type: "poteto-agent"` を指定して起動する。
 
 ## Pick a skill
 
-The default answer is `/poteto-mode`, which runs most of the others when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. Read the skill before you recommend it, and give one example prompt.
+基本の答えは、手順で必要になったときにほかのスキルのほとんどを実行する `/poteto-mode` である。ユーザーが何かをplaybookの範囲より多く、または少なく求めているときは、スキルを直接挙げる。スキルは勧める前に読み、プロンプトの例を1つ示す。
 
-| The user wants to | Skill |
+| ユーザーがしたいこと | スキル |
 |---|---|
-| Do any non-trivial task with rigor | [`/poteto-mode`](../poteto-mode/SKILL.md) |
-| Check that the agent understood their goal and the problem before it starts | [`/in-your-own-words`](../in-your-own-words/SKILL.md) |
-| Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/sharpen`](../sharpen/SKILL.md) |
-| Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/reframe`](../reframe/SKILL.md) |
-| Know how code works now, or where new code should live | [`/how`](../how/SKILL.md) |
-| Know why code is shaped this way, or where a number came from | [`/why`](../why/SKILL.md) |
-| Understand a change or subsystem, explained plainly | [`/teach`](../teach/SKILL.md) |
-| Catch up on their own recent work on a topic | [`/recall`](../recall/SKILL.md) |
-| Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`/ketchup`](../ketchup/SKILL.md) |
-| Catch up like `/ketchup`, in a short subtitled video of slides, with the waiting calls as text under it | [`/ketchup-video`](../ketchup-video/SKILL.md) |
-| Know what a small diff could break outside itself | [`/blast-radius`](../blast-radius/SKILL.md) |
-| Settle types and module shape before code that crosses a function boundary | [`/architect`](../architect/SKILL.md) |
-| Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
-| Run parallel checks over slices, or race workers, as cloud agents | [`/swarm`](../swarm/SKILL.md) |
-| Have different models review a diff and try to break it | [`/interrogate`](../interrogate/SKILL.md) |
-| Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
-| Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
-| Strip comments before review, using a reviewer that didn't write them | [`/no-comments`](../no-comments/SKILL.md) |
-| Clean AI tells out of prose | [`/unslop`](../unslop/SKILL.md) |
-| Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`/technical-writing`](../technical-writing/SKILL.md) |
-| Hear the last reply again in plain words | [`/bro`](../bro/SKILL.md) |
-| Give agents a scripted way to drive the app and prove behavior | [`/create-verification-skill`](../create-verification-skill/SKILL.md) |
-| Bring a verification skill and its feature map back in line with the app | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
-| Formally verify a race, invariant, or other property that tests rarely reach | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
-| Bring a formal verification back in line after the code it covers changed, and learn whether a failure is drift or a bug | [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
-| Show a TLA+ model or a Lean 4 proof as Mermaid charts, with the shortest path to each rule break or unproven gap | [`/statechart`](../statechart/SKILL.md) |
-| Vet a performance number before reporting or acting on it | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
-| Run a large or cross-cutting change, or one to review after stepping away | [`/figure-it-out`](../figure-it-out/SKILL.md) |
-| Keep a decision log during a run, and review it afterward | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
-| Pick a model for each role and a reasoning budget | [`/setup-pstack`](../setup-pstack/SKILL.md) |
-| Turn their own working habits into a personal mode skill | [`/automate-me`](../automate-me/SKILL.md) |
-| Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
-| Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
-| Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`/no-prose`](../no-prose/SKILL.md) |
-| Build a page whose buttons wake a Grok Bot over a webhook | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
-| Find their way around pstack | `/poteto-help` |
+| 簡単には済まないタスクを厳密に進める | [`/poteto-mode`](../poteto-mode/SKILL.md) |
+| エージェントが作業を始める前に、目標と問題を理解しているかを確かめる | [`/in-your-own-words`](../in-your-own-words/SKILL.md) |
+| 送る前のプロンプトを、大きくするのではなく深く書き直してもらう。一流の専門家なら加えること、その人が使う素材と手法、外部の視点によるチェックを盛り込む。返すのはプロンプトで、タスクは実行しない | [`/sharpen`](../sharpen/SKILL.md) |
+| 作っているものを表す専門用語を、隣接分野から借りた言葉も含めて知り、その用語で説明を書き直してもらう。引用する出典はすべて確認される | [`/reframe`](../reframe/SKILL.md) |
+| コードが今どう動いているか、または新しいコードをどこに置くべきかを知る | [`/how`](../how/SKILL.md) |
+| コードがなぜこの形なのか、またはある数値がどこから来たのかを知る | [`/why`](../why/SKILL.md) |
+| 変更やサブシステムを、平易な説明で理解する | [`/teach`](../teach/SKILL.md) |
+| あるトピックについて、自分の最近の作業を思い出す | [`/recall`](../recall/SKILL.md) |
+| 自分の最後のメッセージ以降にこのチャットで変わったことを、平易な言葉と小さな図で把握する。自分の対応を待っている項目がすべて列挙され、返答を読むだけで判断できる | [`/ketchup`](../ketchup/SKILL.md) |
+| `/ketchup` と同じ内容を、字幕付きの短いスライド動画で把握する。判断待ちの項目は動画の下にテキストで示される | [`/ketchup-video`](../ketchup-video/SKILL.md) |
+| 小さなdiffが、その外側で何を壊しうるかを知る | [`/blast-radius`](../blast-radius/SKILL.md) |
+| 関数の境界をまたぐコードを書く前に、型とモジュールの形を決める | [`/architect`](../architect/SKILL.md) |
+| 1つの指示書に対して複数の試作を得て、最良の1つにまとめる | [`/arena`](../arena/SKILL.md) |
+| 分割した対象ごとの並列チェックや、ワーカーどうしの競争を、クラウドエージェントとして実行する | [`/swarm`](../swarm/SKILL.md) |
+| 異なるモデルにdiffをレビューさせ、壊そうと試みさせる | [`/interrogate`](../interrogate/SKILL.md) |
+| 手軽なローカルテストがあるときに、テストを先に書いてバグを直す | [`/tdd`](../tdd/SKILL.md) |
+| `.ts` や `.tsx` の作業にTypeScriptのルールを適用する | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
+| コメントを書いた本人ではないレビュアーを使って、レビュー前にコメントを取り除く | [`/no-comments`](../no-comments/SKILL.md) |
+| 文章からAIらしい癖を取り除く | [`/unslop`](../unslop/SKILL.md) |
+| ドキュメント、RFC、README、PRの説明、コミットメッセージを、一定の基準に沿って書く | [`/technical-writing`](../technical-writing/SKILL.md) |
+| 直前の返答を平易な言葉で聞き直す | [`/bro`](../bro/SKILL.md) |
+| スクリプトでアプリを操作して動作を証明する手段を、エージェントに与える | [`/create-verification-skill`](../create-verification-skill/SKILL.md) |
+| 検証スキルとその機能マップを、アプリの現状に合わせ直す | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
+| 競合状態、不変条件など、テストがめったに届かない性質を形式検証する | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
+| 対象のコードが変わった後に形式検証を合わせ直し、失敗がずれによるものかバグなのかを知る | [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
+| TLA+のモデルやLean 4の証明をMermaidの図で示し、各ルール違反や未証明の穴に至る最短経路を添える | [`/statechart`](../statechart/SKILL.md) |
+| 性能の数値を、報告したりそれに基づいて動いたりする前に精査する | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
+| 大規模な変更や横断的な変更、または席を外した後でレビューする変更を実行する | [`/figure-it-out`](../figure-it-out/SKILL.md) |
+| 実行中に判断ログを残し、後で見直す | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
+| 役割ごとのモデルと推論予算を選ぶ | [`/setup-pstack`](../setup-pstack/SKILL.md) |
+| 自分の仕事の習慣を、個人用のモードスキルにする | [`/automate-me`](../automate-me/SKILL.md) |
+| 終わったタスクから学んだことを、スキルの編集に反映する | [`/reflect`](../reflect/SKILL.md) |
+| エージェントがこのリポジトリで同じ間違いを繰り返さないようにする | [`/correct`](../correct/SKILL.md) |
+| エージェント向けの文章を監査し、強制できるルールはコードとチェックに置き換え、残りはブラインドのアブレーションで削る | [`/no-prose`](../no-prose/SKILL.md) |
+| ボタンを押すとwebhook経由でGrok Botが起動するページを作る | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
+| pstackの中で目当てのものを見つける | `/poteto-help` |
 
-If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
+このディレクトリと並ぶスキルのディレクトリが表にない場合は、そのfrontmatterを読み、descriptionに従って案内する。`principle-*` ディレクトリについては、後述のprinciplesの箇所で扱う。
 
-Close calls:
+紛らわしいもの:
 
-- `/how` explains what the code does. `/why` explains the reasons. `/teach` runs one or both and explains the result plainly.
-- `/arena` gives every worker the same brief and merges the best parts. `/swarm` splits work into slices or a race and returns one report.
-- `/interrogate` reviews the diff. `/blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
-- `/recall` rebuilds context across recent chats. `/ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
-- `/figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
-- `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
+- `/how` はコードが何をするかを説明する。`/why` は理由を説明する。`/teach` はその一方または両方を実行し、結果を平易に説明する。
+- `/arena` はすべてのワーカーに同じ指示書を渡し、最良の部分をまとめる。`/swarm` は作業を分割するか競争させ、1つのレポートを返す。
+- `/interrogate` はdiffをレビューする。`/blast-radius` はdiffの外側で壊れるものを探し、変更が安全だと言える決め手となる1つの事実を証明する。
+- `/recall` は最近の複数のチャットからコンテキストを組み立て直す。`/ketchup` が扱うのは、このチャットの、ユーザーの最後のメッセージ以降だけである。特定の1つのチャットやブランチを再開するのは、Session pickup playbookである。
+- `/figure-it-out` は、厳密な1回の実行を設計する。Autonomous run playbookは、1つのタスクを終了条件まで進める。
+- `/correct` は、エージェントが繰り返す間違いを出発点に、修正を仕組みとして組み込む。`/no-prose` は、既存のドキュメント、ルール、スキルを上から順に監査し、ブラインドのアブレーションで不要と分かった文章を削除する。
 
-Not in pstack:
+pstackに含まれないもの:
 
-- `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.
-- `/loop` and `/create-skill` are Cursor built-ins.
-- pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
+- `/deslop`、`control-cli`、`control-ui` は `cursor-team-kit` プラグインに入っている。
+- `/loop` と `/create-skill` はCursorの組み込み機能である。
+- pstackに `/orchestrate` スキルはない。スラッシュメニューに `/orchestrate` が表示されるなら、別のプラグインが提供している。
 
 ## Playbooks and principles
 
-Playbooks are step lists inside `/poteto-mode`, not skills, so they have no slash command. Inside `/poteto-mode`, describing the task picks one, and these phrases name one directly:
+playbookは `/poteto-mode` の中にある手順のリストで、スキルではないため、スラッシュコマンドはない。`/poteto-mode` の中では、タスクを説明すればplaybookが選ばれる。次の言い回しを使えば直接指定できる。
 
-- "babysit this pr" or "check on pr 123" runs Babysit. It drives the PR to merge-ready and stops there. It doesn't merge unless the user asks to merge, land, or ship.
-- "land the stack" runs Shipping.
-- "take over this branch" runs Session pickup.
-- "pause safely" runs Pause safely.
-- "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
-- "run the eval playbook" runs Eval.
+- 「babysit this pr」(このPRの面倒を見て)や「check on pr 123」(PR 123の様子を見て)は、Babysitを実行する。PRをマージできる状態まで進め、そこで止まる。ユーザーがマージ、land、リリースを頼まない限り、マージしない。
+- 「land the stack」(スタックをマージして)は、Shippingを実行する。
+- 「take over this branch」(このブランチを引き継いで)は、Session pickupを実行する。
+- 「pause safely」(安全に一時停止して)は、Pause safelyを実行する。
+- 「full autopilot on this queue」(このキューを完全自動で進めて)は、Autopilot-fullを実行する。「autopilot, don't merge」(自動で進めて、マージはしないで)は、Autopilot-stackを実行する。
+- 「run the eval playbook」(eval playbookを実行して)は、Evalを実行する。
 
-Without `/poteto-mode`, a phrase such as "babysit this pr" can start Cursor's own skill for the same job instead. The Playbooks section of [`poteto-mode`](../poteto-mode/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
+`/poteto-mode` がないと、「babysit this pr」のような言い回しでは、同じ仕事をするCursor自身のスキルが代わりに始まることがある。すべてのplaybookは、[`poteto-mode`](../poteto-mode/SKILL.md) のPlaybooksセクションに載っている。PRの作成、見守り、マージについては、[ガイドの6ページ目](../../docs/guide/06-verify-and-ship.md)で扱う。
 
-pstack has no planning skill. Cursor's Plan Mode works alongside it. For work that spans phases or stacked PRs, asking `/poteto-mode` for a plan runs the [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `/architect` settles it in code first.
+pstackに計画用のスキルはない。CursorのPlan Modeと併用できる。複数のフェーズや積み重ねたPRにまたがる作業では、`/poteto-mode` に計画を頼むと[Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md)が実行される。このplaybookは計画を書くだけで、実装はしない。設計上の疑問は、Prototype playbookか `/architect` が、先にコードで決着をつける。
 
-Principles are one-rule skills that `/poteto-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
+原則は、1つのルールだけからなるスキルで、`/poteto-mode` が読み、返答の中で引用する。ユーザーが直接呼び出すことはめったにない。代わりに「prove it works を適用して。実際の出力を見せて」(apply prove it works. show me the real output.) のように、名前を使って軌道修正する。`/principle-<name>` と入力すれば、必要なときに読み込むこともできる。一覧は[ガイドの8ページ目](../../docs/guide/08-principles.md)にある。
 
 ## Fix a run that went wrong
 
-| Symptom | Fix |
+| 症状 | 対処 |
 |---|---|
-| The mode stopped applying after a few turns | It was started with Enter. Start it as a Custom Mode, or start each task with `/poteto-mode`. |
-| A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
-| A new model choice had no effect | The rule from `/setup-pstack` applies to new chats. Start one. |
-| Runs cost more than expected | See the cost paragraph under Get set up. |
-| A skill didn't load on its own | Only `/setup-pstack` loads from the user's words. The others load when the user types them or when `/poteto-mode` runs them, and it doesn't run every skill. |
-| Parallel agents overwrote each other | Give each agent its own worktree, or run them as cloud agents, which each get their own machine. |
-| An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
-| The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
+| 数ターン後にモードが効かなくなった | Enterで始めたためである。Custom Modeとして始めるか、タスクごとに `/poteto-mode` で始める。 |
+| 質問が、前のタスクの次の手順として扱われた | 「new task」と言うか、このターンにモードは要らないと伝える。 |
+| 新しく選んだモデルが反映されない | `/setup-pstack` のルールは新しいチャットに適用される。新しいチャットを始める。 |
+| 実行の費用が予想より高い | Get set upにある費用の段落を参照する。 |
+| スキルが自動で読み込まれなかった | ユーザーの言葉から読み込まれるのは `/setup-pstack` だけである。ほかのスキルは、ユーザーが入力したとき、または `/poteto-mode` が実行したときに読み込まれるが、このモードもすべてのスキルを実行するわけではない。 |
+| 並列のエージェントが互いの変更を上書きした | エージェントごとに専用のworktreeを与えるか、それぞれが専用のマシンを持つクラウドエージェントとして実行する。 |
+| 夜通しの実行が、動いてはいたが何も完了しなかった | `/loop` に必要なのは、時間の長さではなく、合否を判定できるチェックである。[ガイドの7ページ目](../../docs/guide/07-overnight.md)を参照する。 |
+| ビルドが通っただけで、返答が成功と主張している | 実際のコマンド、フロー、保存された値、またはプロファイルを求める。これがprove-it-worksの原則である。 |
 
-For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. [Guide page 10](../../docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.
+実行が脇道にそれたときに使える1行の指示は、[`references/prompting.md`](references/prompting.md) にある。そのほかの落とし穴と、真似する価値のあるレシピは、[ガイドの10ページ目](../../docs/guide/10-recipes-and-pitfalls.md)にある。
 
 ## Make pstack my own
 
-- [`/automate-me`](../automate-me/SKILL.md) drafts a personal mode skill from the user's own history, to use alongside `/poteto-mode`.
-- [`/reflect`](../reflect/SKILL.md) after a session turns its lessons into skill edits the user approves.
-- `/poteto-mode write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
-- Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
+- [`/automate-me`](../automate-me/SKILL.md) は、ユーザー自身の履歴から、`/poteto-mode` と併用する個人用のモードスキルを下書きする。
+- セッションの後に [`/reflect`](../reflect/SKILL.md) を使うと、そこで得た教訓が、ユーザーが承認するスキルの編集になる。
+- `/poteto-mode write a skill for <workflow>` は、スキル作成用のplaybookを実行する。eval playbookは、スキルの変更をブラインドでテストする。
+- 動作のおかしいスキルは、問題が起きた機能の作業の中ではなく、専用のPRで直す。
 
-[Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.
+それぞれの詳細は、[ガイドの9ページ目](../../docs/guide/09-make-it-yours.md)で扱う。
 
 ## Reply
 
-Lead with the answer. Give at most one example prompt in a code block, adapted from [`references/recipes.md`](references/recipes.md) when one fits, then the link to that file. Keep it short unless the user asked for the whole map.
+答えから始める。プロンプトの例はコードブロックで最大1つとし、[`references/recipes.md`](references/recipes.md) に合うものがあれば、それを調整して使う。続けて、答えの出どころのファイルへのリンクを示す。ユーザーが全体の対応表を求めた場合を除き、短くまとめる。

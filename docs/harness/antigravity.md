@@ -1,82 +1,82 @@
-# pstack in Antigravity
+# Antigravityでpstackを使う
 
-pstack skills use Cursor names. This reference covers Google Antigravity across Antigravity CLI (`agy`), Antigravity App, and Antigravity IDE. Read this file once per session, then map each Cursor name in a skill with the tables below. `<pstack>` means the folder that holds `skills/` and `docs/`. If a Cursor field has no row, drop it and say so. Never pass a field or value the tool schema rejects.
+pstackのスキルはCursorの名前を使います。このリファレンスは、Antigravity CLI(`agy`)、Antigravity App、Antigravity IDEにまたがるGoogle Antigravityを対象にしています。このファイルをセッションごとに一度読み、スキルに出てくるCursorの名前を、以下の表で1つずつ対応付けてください。`<pstack>` は、`skills/` と `docs/` があるフォルダーを指します。Cursorのフィールドに対応する行がなければ、そのフィールドを省き、省いたことを伝えます。ツールのスキーマが拒否するフィールドや値は、決して渡しません。
 
-Install pstack as a plugin or as standalone skills:
+pstackは、プラグインまたは単体のスキルとしてインストールします。
 
-- Plugin install. Run `agy plugin install https://github.com/backnotprop/pstack`, or place the repo in `.agents/plugins/` for a workspace or `~/.gemini/config/plugins/` for a global install. Antigravity loads the root `plugin.json` directly. It registers the bundled skills and the `comment-sicko` agent. Spawn `poteto-agent` as Subagent fields below says. Type plugin skills as `/pstack:<name>`.
-- Standalone skill install. Run `npx skills add backnotprop/pstack` to install skills into `.agents/skills/` or `~/.gemini/config/skills/`. Type standalone skills as `/<name>`. Antigravity has a built-in `/swarm` command. Plugin installs avoid that collision with `/pstack:swarm`. On a standalone install, read `<pstack>/skills/swarm/SKILL.md` directly if the built-in `/swarm` takes precedence.
+- プラグインとしてインストールする場合。`agy plugin install https://github.com/sa-kei728/pstack-jp` を実行するか、リポジトリを `.agents/plugins/`(ワークスペース用)または `~/.gemini/config/plugins/`(グローバル用)に置きます。Antigravityはルートの `plugin.json` を直接読み込み、同梱のスキルと `comment-sicko` エージェントを登録します。`poteto-agent` は、後述の「subagentのフィールド」に従って起動します。プラグインのスキルは `/pstack:<name>` と入力します。
+- 単体のスキルとしてインストールする場合。`npx skills add sa-kei728/pstack-jp` を実行し、`.agents/skills/` または `~/.gemini/config/skills/` にスキルをインストールします。単体のスキルは `/<name>` と入力します。Antigravityには組み込みの `/swarm` コマンドがあります。プラグインとしてインストールすれば `/pstack:swarm` になるので、この衝突を避けられます。単体のスキルとしてインストールしていて、組み込みの `/swarm` が優先される場合は、`<pstack>/skills/swarm/SKILL.md` を直接読みます。
 
-## Tools
-
-| Cursor | Antigravity |
-| --- | --- |
-| `Task` | `invoke_subagent` with `TypeName`, `Role`, `Prompt`, and optional `Model` and `Workspace`. Use `send_message` to message an active or idle subagent, `manage_subagents` to list or kill subagents, and `define_subagent` to create a transient subagent. |
-| `AskQuestion` | `ask_question`. In headless `agy -p` mode it is absent, so ask in plain text or follow autonomous-run rules. |
-| Open a todolist, or copy steps into the todolist tool | Use `update_steps` for lists of 3 to 12 imperative steps. If the checklist has fewer than 3 or more than 12 items, keep the list in your reply and update it at each phase. |
-| Run another pstack skill (`/name` or "the **name** skill") | `read_file` on `<pstack>/skills/<name>/SKILL.md` and follow it. When you ask the user to type a skill, write `/pstack:<name>` for a plugin install or `/<name>` for a standalone skill install. |
-| `/loop` | `schedule` with `DurationSeconds` for a one-shot timer or `CronExpression` for a recurring cron, or the `/schedule` slash command. |
-| `control-ui` | Built-in `browser` subagent (`/browser`) for web UI checks, screenshots, and console or network inspection. Use Playwright or CDP where needed. |
-| `control-cli` | `run_command`. Use tmux or a PTY for interactive TUIs. |
-| `create-skill` | Built-in `agy-customizations` skill (`/agy-customizations`), or follow the Agent Skills format at agentskills.io. |
-| `Grep`, `Glob` | Built-in search tools when the session offers them, or `run_command` with `rg`. |
-
-## Subagent fields
+## ツール
 
 | Cursor | Antigravity |
 | --- | --- |
-| `subagent_type: generalPurpose` | `TypeName: "self"`. It inherits the parent's toolset and system prompt. |
-| `poteto-agent` | Spawn `invoke_subagent` with `TypeName: "self"`. Start `Prompt` with `"Read <pstack>/skills/poteto-mode/worker.md before anything else."`, then `"Read <pstack>/skills/poteto-mode/SKILL.md in full, including its Principles section, before any work."` |
-| `comment-sicko` | On a plugin install, `comment-sicko` loads as a bundled agent (`TypeName: "comment-sicko"`). Otherwise spawn `TypeName: "self"` with `<pstack>/skills/no-comments/references/comment-sicko.md` verbatim, then the scope. |
-| `readonly: true` | `TypeName: "research"`. It runs in a read-only sandbox with no network access. When the task needs MCP tools or network access without file edits, use `TypeName: "self"`, tell it not to edit files, and check `git status` afterward. |
-| `readonly: false` | `TypeName: "self"`. It keeps write tools, shell access, and MCP servers. |
-| `environment: "cloud"` | `Workspace: "branch"` for an isolated clone, or `Workspace: "share"` for an isolated working copy that shares repository storage. Name the branch or commit the worker checks out. |
-| `environment: "local"` | `Workspace: "inherit"` (default). |
-| `cloud_base_branch: <b>` | Set `Workspace` to `"branch"` or `"share"`, and tell the subagent to check out `<b>` first. |
-| `run_in_background: true` | Omit. `invoke_subagent` always runs in the background and notifies you when it finishes. Do not poll. |
-| `resume` | Follow poteto-mode's fresh-subagent default. When the task must reuse an active or idle subagent, message its `conversationId` with `send_message` instead of calling `invoke_subagent`. |
-| `file_attachments` | List the file paths in `Prompt`. |
+| `Task` | `invoke_subagent`。`TypeName`、`Role`、`Prompt` と、任意で `Model` と `Workspace` を指定します。動作中または待機中のsubagentにメッセージを送るには `send_message`、subagentの一覧表示や強制終了には `manage_subagents`、一時的なsubagentの作成には `define_subagent` を使います。 |
+| `AskQuestion` | `ask_question`。ヘッドレスの `agy -p` モードにはないので、普通のテキストで尋ねるか、自律実行のルールに従います。 |
+| todoリストを開く、または手順をtodoリストのツールにコピーする | 命令形の手順が3〜12個のリストには `update_steps` を使います。項目が3個未満または12個を超える場合は、リストを返信の中に置き、フェーズごとに更新します。 |
+| ほかのpstackスキルを実行する(`/name` または「**name** スキル」) | `<pstack>/skills/<name>/SKILL.md` を `read_file` で読み、それに従います。ユーザーにスキルの入力を頼むときは、プラグインとしてインストールした場合は `/pstack:<name>`、単体のスキルとしてインストールした場合は `/<name>` と書きます。 |
+| `/loop` | `schedule`。1回限りのタイマーには `DurationSeconds`、繰り返しのcronには `CronExpression` を指定します。スラッシュコマンドの `/schedule` も使えます。 |
+| `control-ui` | 組み込みの `browser` subagent(`/browser`)。Web UIの確認、スクリーンショット、コンソールやネットワークの調査に使います。必要に応じてPlaywrightまたはCDPを使います。 |
+| `control-cli` | `run_command`。対話型のTUIにはtmuxまたはPTYを使います。 |
+| `create-skill` | 組み込みの `agy-customizations` スキル(`/agy-customizations`)を使うか、agentskills.ioのAgent Skills形式に従います。 |
+| `Grep`、`Glob` | セッションにあれば組み込みの検索ツール、なければ `run_command` で `rg` を使います。 |
 
-## Models
-
-`invoke_subagent` accepts only four `Model` tiers: `"inherit"`, `"flash_lite"`, `"flash"`, and `"pro"`. Never pass a Cursor slug or an `agy models` slug to `invoke_subagent`.
+## subagentのフィールド
 
 | Cursor | Antigravity |
 | --- | --- |
-| `auto` or `inherit-parent` | `Model: "inherit"`, or omit `Model`. |
-| Frontier code, judgment, and prose (`claude-opus-*`, `claude-fable-*`, `gemini-4-neon-xhigh`) | `Model: "inherit"` when the parent runs a frontier model, or `Model: "pro"`. |
-| Fast or lightweight sweeps, such as transcript slicing | `Model: "flash"` or `Model: "flash_lite"`. |
-| The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | `~/.agents/pstack-models.md`. Read it at task start if it exists. Map each listed model to an Antigravity tier with the rows above. |
+| `subagent_type: generalPurpose` | `TypeName: "self"`。親エージェントのツール一式とシステムプロンプトを引き継ぎます。 |
+| `poteto-agent` | `TypeName: "self"` を指定して `invoke_subagent` で起動します。`Prompt` の冒頭に `"Read <pstack>/skills/poteto-mode/worker.md before anything else."` を置き、続けて `"Read <pstack>/skills/poteto-mode/SKILL.md in full, including its Principles section, before any work."` を置きます。 |
+| `comment-sicko` | プラグインとしてインストールした場合、`comment-sicko` は同梱のエージェント(`TypeName: "comment-sicko"`)として読み込まれます。それ以外の場合は `TypeName: "self"` で起動し、`<pstack>/skills/no-comments/references/comment-sicko.md` をそのままの文面で渡し、続けて範囲を渡します。 |
+| `readonly: true` | `TypeName: "research"`。ネットワークにアクセスできない、読み取り専用のサンドボックスで動きます。ファイルは編集しないもののMCPツールやネットワークアクセスが必要なタスクでは、`TypeName: "self"` を使い、ファイルを編集しないよう伝えたうえで、終了後に `git status` を確認します。 |
+| `readonly: false` | `TypeName: "self"`。書き込みツール、シェルへのアクセス、MCPサーバーを保持します。 |
+| `environment: "cloud"` | 分離されたクローンには `Workspace: "branch"`、リポジトリのストレージを共有する分離された作業コピーには `Workspace: "share"` を使います。ワーカーがチェックアウトするブランチまたはコミットを明示します。 |
+| `environment: "local"` | `Workspace: "inherit"`(デフォルト)。 |
+| `cloud_base_branch: <b>` | `Workspace` を `"branch"` または `"share"` に設定し、最初に `<b>` をチェックアウトするようsubagentに伝えます。 |
+| `run_in_background: true` | 省略します。`invoke_subagent` は常にバックグラウンドで動き、終了すると通知します。ポーリングはしません。 |
+| `resume` | 新しいsubagentを使うという、poteto-modeのデフォルトに従います。動作中または待機中のsubagentを再利用しなければならないタスクでは、`invoke_subagent` を呼び出す代わりに、`send_message` でその `conversationId` にメッセージを送ります。 |
+| `file_attachments` | ファイルのパスを `Prompt` に列挙します。 |
 
-For review panels (`arena` and `interrogate`), `invoke_subagent` picks tiers rather than specific vendor slugs. Panel runs give independent perspectives, but they do not guarantee distinct model vendors or a cross-vendor judge. State that limitation and skip vendor-dependent cross-judging unless distinct models ran. Run `agy models` to list exact account model slugs. In headless CLI runs, pass a slug with `agy -p --model <slug> --effort <level>`. An explicit `/swarm` session supports per-worker `model` pinning through the `swarm` tool. Call `swarm` only when the user invoked `/swarm` or a swarm is active.
+## モデル
+
+`invoke_subagent` が受け付ける `Model` のティアは、`"inherit"`、`"flash_lite"`、`"flash"`、`"pro"` の4つだけです。Cursorのslugや `agy models` のslugは、決して `invoke_subagent` に渡しません。
+
+| Cursor | Antigravity |
+| --- | --- |
+| `auto` または `inherit-parent` | `Model: "inherit"` を指定するか、`Model` を省略します。 |
+| 最先端モデルによるコード、判断、文章(`claude-opus-*`、`claude-fable-*`、`gemini-4-neon-xhigh`) | 親エージェントが最先端モデルで動いている場合は `Model: "inherit"`、それ以外は `Model: "pro"`。 |
+| transcriptの切り分けなど、高速または軽量な一括処理 | `Model: "flash"` または `Model: "flash_lite"`。 |
+| `pstack-models.mdc` ルール、`~/.cursor/rules/pstack-models.mdc` | `~/.agents/pstack-models.md`。存在すれば、タスクの開始時に読みます。書かれている各モデルを、上の行に従ってAntigravityのティアに対応付けます。 |
+
+レビューパネル(`arena` と `interrogate`)では、`invoke_subagent` が選ぶのは特定ベンダーのslugではなくティアです。パネルを実行すると独立した視点は得られますが、モデルのベンダーが別々になることも、判定役が別ベンダーになることも保証されません。この制限を明記し、実際に異なるモデルが動いた場合を除いて、ベンダーの違いを前提とする相互判定は省きます。アカウントで使えるモデルの正確なslugを一覧するには、`agy models` を実行します。ヘッドレスのCLI実行では、`agy -p --model <slug> --effort <level>` でslugを渡します。明示的な `/swarm` セッションでは、`swarm` ツールを通じてワーカーごとに `model` を固定できます。`swarm` を呼び出すのは、ユーザーが `/swarm` を実行した場合か、swarmが動作中の場合だけです。
 
 ## setup-pstack
 
-`invoke_subagent` selects a tier (`inherit`, `flash_lite`, `flash`, or `pro`), not an `agy models` slug. Follow `setup-pstack` with these changes:
+`invoke_subagent` が選ぶのはティア(`inherit`、`flash_lite`、`flash`、`pro`)であり、`agy models` のslugではありません。次の点を変えて `setup-pstack` に従います。
 
-- Detect. The detected values for `invoke_subagent` are the four tiers (`inherit`, `flash_lite`, `flash`, `pro`), plus `inherit-parent` and `auto`. Never write Cursor slugs or `agy models` slugs into the settings file.
-- Defaults. Leave roles as `inherit-parent` so subagents inherit the session model, or map roles to tiers when the user wants tier overrides. Never claim that `~/.agents/pstack-models.md` pins specific vendors on `invoke_subagent`.
-- Write. Write `~/.agents/pstack-models.md` with no frontmatter, then the comment lines, the `# defaults: 3` line, the `# budget` line, and one line per role from step 5. Overwrite the whole file.
+- 検出。`invoke_subagent` 用に検出される値は、4つのティア(`inherit`、`flash_lite`、`flash`、`pro`)と、`inherit-parent` および `auto` です。Cursorのslugや `agy models` のslugは、決して設定ファイルに書き込みません。
+- デフォルト。subagentがセッションのモデルを引き継ぐよう、役割は `inherit-parent` のままにします。ユーザーがティアの上書きを望む場合は、役割をティアに対応付けます。`~/.agents/pstack-models.md` によって `invoke_subagent` で特定のベンダーを固定できるとは、決して述べません。
+- 書き込み。`~/.agents/pstack-models.md` を、frontmatterなしで書き込みます。続けて、コメント行、`# defaults: 3` の行、`# budget` の行、手順5で決めた役割ごとに1行を書きます。ファイル全体を上書きします。
 
-## Paths
-
-| Cursor | Antigravity |
-| --- | --- |
-| `.cursor/skills/` | `.agents/skills/` at the workspace root and ancestor directories up to the repository root (`.agent/skills/` is legacy). |
-| `~/.cursor/skills/` | `~/.gemini/config/skills/`, shared by Antigravity App and Antigravity CLI. Antigravity CLI also reads `~/.gemini/antigravity-cli/skills/` and `~/.gemini/skills/`. |
-| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/` for global installs or `.agents/plugins/` for workspace installs. Plugin manifests use `plugin.json` or `.antigravity-plugin/plugin.json`. |
-| `.cursor/rules/*.mdc`, always-applied rules | Use `AGENTS.md` or `GEMINI.md` for always-on rules with no frontmatter, or `~/.gemini/AGENTS.md` and `~/.gemini/config/AGENTS.md` globally. Rule files also live in `.agents/rules/*.md` (workspace) and `~/.gemini/config/rules/*.md` (global) with YAML frontmatter (`trigger` set to `always_on`, `model_decision`, `glob`, or `manual`). Antigravity ignores `.mdc` files. |
-| Custom subagents (`agents/*.md`) | `.agents/agents/<name>.md` for workspace agents, `~/.gemini/config/agents/<name>.md` for global agents, or `<plugin>/agents/<name>.md` for plugin agents. |
-| `https://github.com/cursor/plugins/blob/main/pstack/<path>` | `<pstack>/<path>` when that file exists locally. Read the local copy and never fetch it. Give the user the URL when they need a link. |
-| Transcripts in `~/.cursor/projects/<slug>/agent-transcripts/` | `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (compact) and `transcript_full.jsonl` (full). `<appDataDir>` is `~/.gemini/antigravity-cli` for Antigravity CLI or `~/.gemini/antigravity` for Antigravity App and Antigravity IDE. Run `agy conversations list` to list saved conversations. Read only the active workspace's sessions. |
-
-## Cursor-only features
-
-Antigravity has no Cursor Automations, Bugbot, Cursor cloud agents, or built-in PR tool. When a step needs one, put one line in your reply, `Skipped in Antigravity: <step>. <reason>.`, then go on to the next step. Do not stop, ask, or retry. When a later step needs what the skipped step made, such as a URL or a key, leave a placeholder and name it in the line.
+## パス
 
 | Cursor | Antigravity |
 | --- | --- |
-| Cursor Automations: routines, `update_state` routine calls, `api2.cursor.sh/automations` webhooks, routine wakes, and `SendToUser` secret requests | Skip with the line. |
-| Bugbot | Bugbot comments on a GitHub PR are ordinary review threads, so triage them with `gh`. Skip a step that starts, waits for, or configures Bugbot. |
-| Cursor cloud agents | `environment: "cloud"` maps to `Workspace: "branch"` or `"share"`, as in Subagent fields. Skip a step that needs Cursor's cloud dashboard or machine. |
-| A built-in PR tool | Use the forge command that the step gives, such as `gh pr create`. That is not a skip, so write no line. |
+| `.cursor/skills/` | ワークスペースのルートと、そこからリポジトリのルートまでの上位ディレクトリにある `.agents/skills/`(`.agent/skills/` は旧形式)。 |
+| `~/.cursor/skills/` | `~/.gemini/config/skills/`。Antigravity AppとAntigravity CLIが共有します。Antigravity CLIは `~/.gemini/antigravity-cli/skills/` と `~/.gemini/skills/` も読みます。 |
+| `~/.cursor/plugins/`、`.cursor-plugin/plugin.json` | グローバルにインストールする場合は `~/.gemini/config/plugins/`、ワークスペースにインストールする場合は `.agents/plugins/`。プラグインのマニフェストには `plugin.json` または `.antigravity-plugin/plugin.json` を使います。 |
+| `.cursor/rules/*.mdc`、常に適用されるルール | 常に有効なルールには、frontmatterなしの `AGENTS.md` または `GEMINI.md` を使います。グローバルには `~/.gemini/AGENTS.md` と `~/.gemini/config/AGENTS.md` を使います。ルールファイルは `.agents/rules/*.md`(ワークスペース)と `~/.gemini/config/rules/*.md`(グローバル)にも置けます。こちらにはYAMLのfrontmatterを付け、`trigger` を `always_on`、`model_decision`、`glob`、`manual` のいずれかに設定します。Antigravityは `.mdc` ファイルを無視します。 |
+| カスタムsubagent(`agents/*.md`) | ワークスペースのエージェントは `.agents/agents/<name>.md`、グローバルのエージェントは `~/.gemini/config/agents/<name>.md`、プラグインのエージェントは `<plugin>/agents/<name>.md`。 |
+| `https://github.com/cursor/plugins/blob/main/pstack/<path>` | そのファイルがローカルにあれば `<pstack>/<path>`。ローカルのコピーを読み、決して取得しに行きません。ユーザーがリンクを必要としているときは、URLを伝えます。 |
+| `~/.cursor/projects/<slug>/agent-transcripts/` にあるtranscript | `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`(簡略版)と `transcript_full.jsonl`(完全版)。`<appDataDir>` は、Antigravity CLIでは `~/.gemini/antigravity-cli`、Antigravity AppとAntigravity IDEでは `~/.gemini/antigravity` です。保存済みの会話を一覧するには `agy conversations list` を実行します。読むのは、作業中のワークスペースのセッションだけです。 |
+
+## Cursor専用の機能
+
+Antigravityには、Cursor Automations、Bugbot、Cursorのcloud agent、組み込みのPRツールがありません。手順でこれらが必要になったら、返信に `Skipped in Antigravity: <step>. <reason>.` と1行書き、次の手順に進みます。止まったり、尋ねたり、再試行したりしません。省いた手順が作るはずだったもの(URLやキーなど)が後の手順で必要になる場合は、プレースホルダーを残し、その名前をこの行に書きます。
+
+| Cursor | Antigravity |
+| --- | --- |
+| Cursor Automations: ルーチン、`update_state` のルーチン呼び出し、`api2.cursor.sh/automations` のwebhook、ルーチンによる起動、`SendToUser` によるシークレットの要求 | 上記の1行を書いて省きます。 |
+| Bugbot | GitHubのPRに付いたBugbotのコメントは通常のレビュースレッドなので、`gh` でトリアージします。Bugbotを開始する手順、待つ手順、設定する手順は省きます。 |
+| Cursorのcloud agent | 「subagentのフィールド」のとおり、`environment: "cloud"` は `Workspace: "branch"` または `"share"` に対応します。Cursorのクラウドのダッシュボードやマシンが必要な手順は省きます。 |
+| 組み込みのPRツール | `gh pr create` など、手順に書かれているforgeのコマンドを使います。これは省略には当たらないので、上記の行は書きません。 |

@@ -1,16 +1,16 @@
 ### Refactoring
 
-**You own the contract. The structure changes. The behavior does not.** Distinct from Feature, which adds behavior, and Bug fix, which corrects it.
+**契約はあなたが責任を持つ。構造は変わる。振る舞いは変わらない。** 振る舞いを加える Feature とも、振る舞いを正す Bug fix とも異なる。
 
-If the cleanup reveals a missing feature or a real bug, split it out and ship the structural change first against the pinned contract. A redesign is allowed, but name it and route to Feature. Large or cross-cutting structural work belongs to the **figure-it-out** skill. This playbook is the focused-to-medium change.
+整理の途中で、足りない機能や本物のバグが見つかったら、それを切り分け、固定した契約に照らして構造の変更を先にリリースする。再設計をしてもよいが、再設計であると明言し、Feature に振り分ける。大規模な、または横断的な構造の作業は **figure-it-out** スキルの領分である。この playbook は、的を絞った変更から中規模の変更までを扱う。
 
-1. Pin the behavior contract first. Trace the affected subsystem to learn the contract, then write a characterization test, snapshot, or equivalence harness that captures current behavior before any structure moves. If the area has no coverage, write the pin before touching structure. Type check and lint are not a pin.
-2. Name the structure the code is missing per **principle-model-the-domain**. Boring code stays when the shape is already clear and local. The reshape must delete branches or invalid states, not add indirection.
-3. Name the target shape. State what the module layout, types, and call graph should be if built today (**principle-foundational-thinking**, **principle-redesign-from-first-principles**). If the target crosses a function boundary, run the **architect** skill for the shape before the move.
-4. Subtract before you add. Delete dead code, collapse one-caller wrappers, drop redundant validators, and remove orphan references before introducing the new shape (**principle-subtract-before-you-add**). The smallest change that reaches the target shape ships (**principle-laziness-protocol**). A speculative cleanup that "might help" gets reverted.
-5. Move in small behavior-preserving steps, each keeping the pin green. For API reshapes, migrate every caller and delete the old API in the same wave (**principle-migrate-callers-then-delete-legacy-apis**). No compatibility shims, no parallel old-and-new paths. Spot-check every rename against the actual files. Renames silently miss usages in strings, prose, and back-references. Delegate the mechanical edits to a subagent using your configured refactoring model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, the names being moved, the behavior to hold). Pick each subagent's reasoning level for the job, per the Subagents section.
-6. Prove behavior is unchanged on the real artifact, not "it compiles" (**principle-prove-it-works**). For larger reshapes, run an equivalence check: a script that diffs old-vs-new outputs, a recorded baseline replayed against the new code, or a smoke run on the matching surface via the relevant control skill.
-7. Confirm the change is worth keeping. The success measure is reduced reader load (**principle-minimize-reader-load**). If the diff does not lower reader load somewhere, revert it.
-8. Rebase into small ordered commits. A subtraction commit, then the reshape, then any follow-on cleanup. Shape them with the **sequence-verifiable-units** principle skill, so each behavior-preserving slice stays green before the next. Run **Opening a PR**.
+1. まず振る舞いの契約を固定する。影響を受けるサブシステムをたどって契約を把握し、構造を動かす前に、現在の振る舞いを捉える特性化テスト、スナップショット、または等価性ハーネスを書く。その領域にカバレッジがなければ、構造に触れる前に固定用のテストを書く。型チェックと lint は固定にならない。
+2. **principle-model-the-domain** に従い、コードに欠けている構造に名前を付ける。形がすでに明快で局所的なら、退屈なコードはそのまま残す。作り直しは、分岐や不正な状態を取り除くものでなければならず、間接層を増やすものであってはならない。
+3. 目標の形に名前を付ける。今日作るとしたら、モジュールの配置、型、呼び出しグラフがどうあるべきかを述べる(**principle-foundational-thinking**、**principle-redesign-from-first-principles**)。目標が関数の境界を越えるなら、動かす前に **architect** スキルを実行して形を決める。
+4. 足す前に引く。新しい形を導入する前に、デッドコードを削除し、呼び出し元が1つしかないラッパーをたたみ、冗長なバリデーターを外し、行き場のない参照を取り除く(**principle-subtract-before-you-add**)。目標の形に届く最小の変更をリリースする(**principle-laziness-protocol**)。「役に立つかもしれない」という推測による整理は元に戻す。
+5. 振る舞いを保つ小さな手順で動かし、そのたびに固定用のテストをグリーンに保つ。API の作り直しでは、すべての呼び出し元を移行し、同じ一連の変更の中で古い API を削除する(**principle-migrate-callers-then-delete-legacy-apis**)。互換用の shim も、新旧を並存させる経路も作らない。名前の変更は、1つずつ実際のファイルに照らして確認する。名前の変更では、文字列、文章、逆参照の中の使用箇所が気付かないうちに漏れる。機械的な編集は、設定済みの refactoring モデル(既定は `claude-opus-5-5-xhigh-fast`)を使う subagent に、具体的な範囲(ファイルパス、動かす名前、保つべき振る舞い)を示して任せる。各 subagent の推論レベルは、Subagents セクションに従って仕事に合わせて選ぶ。
+6. 振る舞いが変わっていないことを、「コンパイルが通る」ではなく、実際の成果物で証明する(**principle-prove-it-works**)。より大きな作り直しでは、等価性チェックを実行する。新旧の出力の diff を取るスクリプト、記録したベースラインを新しいコードに対して再生する方法、対応する control スキルを使った該当サーフェスでのスモーク実行のいずれかとする。
+7. 変更に残す価値があることを確認する。成功の尺度は、読み手の負荷が減ったことである(**principle-minimize-reader-load**)。diff がどこかで読み手の負荷を下げていなければ、元に戻す。
+8. 小さく順序立ったコミットに rebase する。引き算のコミット、次に作り直し、そのあとに続く整理の順にする。**sequence-verifiable-units** 原則スキルで形を整え、振る舞いを保つ各区分が、次に進む前にグリーンであるようにする。**Opening a PR** を実行する。
 
-**Reply:** the structure that changed, the pin you held it against, the equivalence proof, the reader-load delta, what shipped and what got reverted. No new behavior.
+**Reply:** 変わった構造、照らし合わせた固定用のテスト、等価性の証明、読み手の負荷の差分、リリースしたものと元に戻したもの。新しい振る舞いは加えない。

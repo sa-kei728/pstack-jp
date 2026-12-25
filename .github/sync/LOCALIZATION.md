@@ -20,10 +20,12 @@
 
 - スキル名、ファイル名、パス、コマンド、オプション、モデル名、設定キー、環境変数、URL
 - `description` 以外のfrontmatter
-- インラインコード(`` `…` ``)
+- インラインコード(`` `…` ``)。ただし、`/poteto-mode fix this bug` のような、ユーザーが打ち込む依頼文の例は、スキル名を残して文章を訳します
+- インストールコマンド。このforkでは `backnotprop/pstack` を `sa-kei728/pstack-jp` に置き換えてあるので、本家の表記に戻しません
 - コードブロック。ただし、言語指定がないもの、`text`、`markdown`、`mermaid` のブロックは、中身が文章なら訳します。コマンドや出力例なら残します
 - `skills/`、`agents/`、`automations/` にある文書の見出し。「**poteto-mode** の Subagents セクション」のように、ほかのスキルから見出し名で参照されるためです。`README.md` という名前の文書だけは見出しも訳します
-- ほかのエージェントやツールが文字列として照合する語(判定結果のラベル、出力フォーマットの項目名など)
+- playbook名(Bug fix、Autopilot-full など)と原則名(Laziness Protocol、Prove It Works など)。名前をケバブケースにしてファイルを探す仕組みなので、訳すと見つからなくなります。必要なら初出で「Prove It Works(動くことを証明する)」のように意味を添えます
+- ほかのエージェントやツールが文字列として照合する語(判定結果のラベル、出力フォーマットの項目名、PR本文の見出し、設定ファイルの行、`Read <path>/worker.md before anything else.` のような決まった1行など)。subagentに渡す指示文は、返ってくる説明が英語にならないように訳します
 
 見出し、コードブロック、リンクは、数も種類も本家に合わせます。このforkで独自に変えた箇所がある場合は、その変更を保ちます。
 
@@ -34,6 +36,27 @@
 - 訳すとかえって分かりにくい用語は英語のまま使います(subagent、worktree、PR、diff など)。同じ文書の中では表記を揃えます。
 - `README.md` と `docs/` の見出しは日本語にします。`#…` のリンクから参照されている見出しには、直前の行に `<a id="元のアンカー"></a>` を置いてリンクを保ちます。参照の有無はリポジトリ全体を検索して確かめます。
 - 英語の文章そのものを扱うスキル(`unslop` など)では、英語の用例や禁止語は原文を残し、説明だけを訳します。
+
+### 用語
+
+文書のあいだで表記を揃えるため、次の訳語を使います。
+
+| 原文 | 表記 |
+|---|---|
+| subagent / worktree / playbook / PR / diff / transcript | 英語のまま |
+| skill / agent / harness / prompt | スキル / エージェント / ハーネス / プロンプト |
+| principle / evidence / proof | 原則 / 証拠 / 証明 |
+| verify, verification / formal verification | 検証する、検証 / 形式検証 |
+| spawn / delegate / hand back | 起動する / 任せる / 結果を返す |
+| finding / verdict / reviewer / judge | 指摘 / 判定 / レビュアー / 判定役 |
+| candidate / runner / worker | 候補 / ランナー / ワーカー |
+| artifact / baseline / scope | 成果物 / ベースライン / 範囲 |
+| root cause / repro / blast radius | 根本原因 / 再現手順 / 影響範囲 |
+| invariant / statechart / feature map | 不変条件 / 状態遷移図 / 機能マップ |
+| ship / triage / slop | リリースする / トリアージ / slop(AIが量産する低品質なコードや文章) |
+| the human, the user / operator / parent (agent) | ユーザー / オペレーター / 親エージェント |
+| decision log, decision trail | 判断ログ |
+| `**Reply:**` | 英語のまま |
 
 ### `description` の書き方
 

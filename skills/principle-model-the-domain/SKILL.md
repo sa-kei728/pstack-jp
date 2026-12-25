@@ -1,15 +1,15 @@
 ---
 name: principle-model-the-domain
-description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
+description: "状態を持つロジックを書くとき、またはコードの分岐が多いとき、データの形についての同じ前提が複数のファイルで繰り返されているときに適用する。"
 disable-model-invocation: true
 ---
 
 # Model the Domain
 
-Encode the domain in a data structure instead of scattering it across conditionals. The right structure makes invalid states unrepresentable and deletes branches.
+ドメインを条件分岐に散らばらせず、データ構造に組み込む。正しい構造は、不正な状態を表現できなくし、分岐をなくす。
 
-Reach for a state machine instead of scattered booleans or phase checks, a typed model instead of loose parameters, a map, registry, or discriminated union instead of branching spread across files, a reducer instead of ad hoc mutations, and an index, queue, or normalized collection where the access pattern calls for it.
+散らばった真偽値やフェーズのチェックの代わりにステートマシンを、緩いパラメーターの代わりに型付きのモデルを、複数のファイルに広がる分岐の代わりにマップ、レジストリ、判別可能なユニオンを、場当たり的な変更の代わりにreducerを使う。アクセスパターンが求める場所では、インデックス、キュー、正規化したコレクションを使う。
 
-Do not force it. Keep boring code when the shape is clear, local, and unlikely to grow, and distrust an abstraction that adds indirection without removing branches or invalid states.
+無理に当てはめない。形が明確で、局所的で、育つ見込みが薄いなら、平凡なコードのままにする。分岐も不正な状態も減らさずに間接参照を増やすだけの抽象化は疑う。
 
-The sign that you skipped this: a feature that grows an if/else chain by one more branch, or a second boolean that must stay in sync with the first.
+これを怠った兆候は、if/elseの連なりに分岐をもう1つ足す機能や、1つ目と常に同期させなければならない2つ目の真偽値である。

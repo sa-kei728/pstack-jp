@@ -1,14 +1,14 @@
 ---
 name: principle-build-the-lever
-description: "Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
+description: "大量の作業に限らず、些細でない作業すべて(編集、マイグレーション、分析、チェック)に適用する。手作業で進めず、それを実行または証明するツール(codemod、スクリプト、ジェネレーター、subagentが従うスキル)を作る。そのツールが、レビュアーが再実行できる成果物になる。"
 disable-model-invocation: true
 ---
 
 # Build the Lever
 
-When the work isn't trivial, build the tool that does it (a codemod, script, generator, or rerunnable check) instead of doing it by hand. The bar is triviality, not repetition. Skip the tool only for a couple of obvious edits.
+作業が些細でないなら、手作業で進めず、それを行うツール(codemod、スクリプト、ジェネレーター、再実行できるチェック)を作る。基準は些細かどうかであって、繰り返しがあるかどうかではない。ツールを省いてよいのは、明白な編集が2、3件だけの場合に限る。
 
-- Do the first unit by hand, then build the tool and prove it by rerunning it on that unit. Make it safe to rerun.
-- A deterministic tool beats fan-out. When you do fan out, write the recipe, the verification contract, and the fences as one skill the delegates read and cannot edit.
-- Applying this produces a file. No script, codemod, generator, or delegate skill in the diff means you didn't apply it. Commit it when the work outlives the session.
-- Build the smallest script that does or proves the job, never a framework.
+- 最初の1単位は手作業で行い、それからツールを作り、その単位に対して再実行して正しさを証明する。再実行しても安全なものにする。
+- 決定的に動くツールは、並列に任せるやり方に勝る。それでも並列に任せるときは、手順、検証の契約、越えてはならない範囲を1つのスキルにまとめる。任された側はそれを読むだけで、編集はできないようにする。
+- この原則を適用すると、ファイルが生まれる。diffにスクリプト、codemod、ジェネレーター、任せる相手用のスキルのどれもなければ、適用していないということである。作業がこのセッションのあとも続くなら、コミットする。
+- 仕事を実行または証明できる最小のスクリプトを作る。フレームワークは決して作らない。

@@ -1,50 +1,50 @@
 ---
 name: blast-radius
-description: "Find what a change could break somewhere else before it ships, beyond the diff, and prove the one fact it's safe because of by running real code instead of writing it up. Use for 'blast radius of X', 'what could this break', or reviewing a small diff you don't trust."
+description: "変更がほかの場所で何を壊しうるかを、リリース前に diff の外まで探し、その変更が安全だと言える根拠となる1つの事実を、文章で説明するのではなく実際のコードを動かして証明する。「Xの影響範囲は?」(\"blast radius of X\")、「これで何が壊れる可能性がある?」(\"what could this break\") という依頼や、信用しきれない小さな diff のレビューに使う。"
 disable-model-invocation: true
 ---
 
 # Blast radius
 
-Find what a change breaks somewhere else, before it ships. Use for "blast radius of X", "what could this break", or reviewing a small diff you don't trust yet.
+変更がほかの場所で何を壊すかを、リリース前に見つける。「Xの影響範囲は?」("blast radius of X")、「これで何が壊れる可能性がある?」("what could this break")という依頼や、まだ信用しきれない小さな diff のレビューに使う。
 
-Companion to `how` and `why`. `how` tells you what the code does. `why` tells you why it's shaped that way. Blast radius tells you what it breaks somewhere else.
+`how` と `why` の仲間である。`how` は、コードが何をするかを教える。`why` は、なぜその形になっているかを教える。blast radius は、それがほかの場所で何を壊すかを教える。
 
-Listing the callers is not the job. The agent can grep those in a second. The job is the breakage grep won't show you.
+呼び出し元を並べることは仕事ではない。それならエージェントが grep で一瞬で済ませられる。仕事は、grep では見えない破損を見つけることである。
 
 ## Don't trust your own writeup
 
-A blast-radius writeup that sounds right is worthless. It reads as convincing whether or not it's true. So don't hand back the writeup. Find the one or two facts the whole thing depends on and prove them by running code.
+もっともらしく聞こえるだけの影響範囲の説明に価値はない。真実かどうかに関係なく、説得力があるように読めてしまう。だから、説明をそのまま返さない。全体を支えている1つか2つの事実を見つけ、コードを動かして証明する。
 
 ### How sure are you
 
-For each fact the change's safety depends on, get it as far down this list as is cheap, and say where it stopped.
+変更の安全性を支える事実それぞれについて、手間のかからない範囲で下のリストをできるだけ先まで進め、どこで止まったかを伝える。
 
-1. You said so. Worthless on its own.
-2. You pointed at the line. A real `file:line`, or the library's own source.
-3. You showed the bad case can't happen. You walked the failure step by step and it doesn't reach.
-4. You ran it. A script or test that calls the real code and fails loud if you're wrong.
-5. You reproduced it in the running app.
+1. そう言った。それだけでは価値がない。
+2. 該当する行を示した。実在する `file:line` か、ライブラリ自身のソース。
+3. 悪いケースが起こりえないことを示した。失敗に至る道筋を1段ずつたどり、そこに到達しないことを確かめた。
+4. 動かした。実際のコードを呼び出し、間違っていれば派手に失敗するスクリプトかテスト。
+5. 動いているアプリで再現した。
 
-Step 4 is usually one small script that imports the same library the app ships and calls the exact function you're worried about.
+段階4はたいてい、アプリが出荷しているものと同じライブラリを読み込み、気になっている関数そのものを呼び出す、小さなスクリプト1つで済む。
 
 ## Steps
 
-1. Read the change. The diff, the symbols it adds, changes, and deletes, and what it now does differently, including the part the diff doesn't spell out. Pull the PR and its commits.
-2. Find the one fact it's safe because of. Most changes that look risky are safe because of a single fact, like "this call only drops already-dead cache entries and does nothing else". Find that fact. If it holds, most risky cases are cleared at once. Spend your time here, not on a long list of maybes.
-3. Look where grep stops. Read the source of the library you call, and check its pinned version and any local patch. Work out when things run: microtasks, unmount and teardown, Solid versus React. Follow what a symbol search misses: the JSON an API returns, a DB column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream.
-4. Be honest about each risk. Give it a real chance of happening and a real cost if it does. Keep the risks you confirmed. List the ones you checked and cleared separately. Cite a real `file:line`, a search that finds nothing is still an answer, and never make up a caller or an API.
-5. Prove the one fact. Write a script or test that runs the real code, run it, and paste what happened.
-6. For a big or wide change, run it as an `arena`. Ask more than one model the same question and merge the answers. Different models catch different real bugs.
+1. 変更を読む。diff、追加、変更、削除されたシンボル、そして挙動が何から何に変わったかを、diff に明示されていない部分も含めて把握する。PR とそのコミットを取得する。
+2. その変更が安全だと言える根拠となる、1つの事実を見つける。危険に見える変更のほとんどは、「この呼び出しは、すでに無効になったキャッシュエントリを捨てるだけで、ほかには何もしない」のような、たった1つの事実のおかげで安全である。その事実を見つける。それが成り立てば、危険なケースのほとんどが一度に片づく。時間は、「かもしれない」の長い一覧ではなく、ここに使う。
+3. grep が届かないところを見る。呼び出しているライブラリのソースを読み、固定されているバージョンと、ローカルのパッチの有無を確認する。いつ実行されるかを突き止める。マイクロタスク、アンマウントと後始末、Solid と React の違いなどである。シンボル検索が見落とすものをたどる。API が返す JSON、DB のカラム、ワイヤーフォーマット、同じバイト列を読む別の言語、フィーチャーフラグ、3段先の下流にあるコードなどである。
+4. それぞれのリスクについて正直に書く。実際に起こる可能性と、起きたときの実際の代償を示す。確認できたリスクは残す。調べて問題なしとしたものは、分けて並べる。実在する `file:line` を引用する。検索して何も見つからなかったことも答えになる。呼び出し元や API を決してでっち上げない。
+5. その1つの事実を証明する。実際のコードを動かすスクリプトかテストを書いて実行し、起きたことを貼り付ける。
+6. 大きな変更や広範囲の変更では、`arena` として実行する。複数のモデルに同じ質問をし、答えを統合する。モデルが違えば、見つける本物のバグも違う。
 
 ## What to hand back
 
-- **What it does.** What changed, including the part that isn't obvious.
-- **The one fact it's safe because of.** State it, say which step you got it to, and show the proof. If you couldn't prove it, write unproven.
-- **Risks.** Each names how it breaks, the `file:line`, how likely and how bad, and how to check. Paste the proof for the ones that matter.
-- **Cleared.** What you checked and why it's fine.
-- **Before you merge.** The cheapest test or repro that catches the real bug, including the script you wrote.
+- **What it does(何をするか)。** 何が変わったか。自明でない部分も含める。
+- **The one fact it's safe because of(安全だと言える根拠となる1つの事実)。** それを述べ、どの段階まで確かめたかを伝え、証明を示す。証明できなかったら、unproven(未証明)と書く。
+- **Risks(リスク)。** それぞれについて、どう壊れるか、`file:line`、起こりやすさと深刻さ、確認方法を挙げる。重要なものには証明を貼り付ける。
+- **Cleared(問題なし)。** 何を調べ、なぜ問題ないのか。
+- **Before you merge(マージする前に)。** 本物のバグを捕まえられる、最も手間のかからないテストか再現手順。自分が書いたスクリプトも含める。
 
-Write it through `unslop`, cite real code, and strip anything private before it goes anywhere public.
+文章は `unslop` を通して書き、実在するコードを引用し、公開の場に出す前に非公開の情報をすべて取り除く。
 
-**Reply:** the writeup above, with the one safety fact either proven or marked unproven.
+**Reply:** 上に挙げた説明。安全性を支える1つの事実は、証明するか、unproven と明記する。

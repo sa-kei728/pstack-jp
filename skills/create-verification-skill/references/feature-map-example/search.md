@@ -1,45 +1,45 @@
 # Search notes
 
-Search lets a user find notes by title or body text, inspect a matching note, and distinguish no matches from an unavailable search.
+検索は、ユーザーがタイトルや本文のテキストでノートを探し、一致したノートの中身を確かめ、一致なしの状態と検索が使えない状態を見分けられる機能である。
 
 ## Sub-features
 
-- `search-open` opens search from each supported browser entry point.
-- `search-match` returns title and body matches without changing note data.
-- `search-open-result` opens a result in the note editor.
-- `search-empty` shows a complete empty state for a query with no matches.
-- `search-clear` removes the query and restores the recent-notes view.
-- `search-cli` returns the same matching notes from the terminal.
+- `search-open` は、対応しているブラウザの各入り口から検索を開く。
+- `search-match` は、ノートのデータを変えずに、タイトルと本文の一致を返す。
+- `search-open-result` は、検索結果をノートエディターで開く。
+- `search-empty` は、一致のないクエリに対して、完全な空の状態を表示する。
+- `search-clear` は、クエリを消して最近のノートの表示に戻す。
+- `search-cli` は、ターミナルから同じ一致ノートを返す。
 
 ## How to get to it (user POV)
 
-- Choose the `Search` button in the browser toolbar.
-- Press `/` in the browser while focus is outside an editable field.
-- Run `notes search <query>` in a terminal.
+- ブラウザのツールバーで `Search` ボタンを選ぶ。
+- ブラウザで、編集可能なフィールドの外にフォーカスがあるときに `/` を押す。
+- ターミナルで `notes search <query>` を実行する。
 
 ## Driving it with control-notes
 
 Preconditions:
 
-- Notes is healthy at `http://127.0.0.1:4173`.
-- The disposable data directory contains `Quarterly plan` with body text `Draft budget`.
-- `control-notes doctor` reports the expected URL and data directory.
+- Notesが `http://127.0.0.1:4173` で正常に動いている。
+- 使い捨てのデータディレクトリに、本文が `Draft budget` の `Quarterly plan` がある。
+- `control-notes doctor` が、期待どおりのURLとデータディレクトリを報告する。
 
-- **Toolbar entry.** Choose the `Search` button. Run `control-notes browser click --role button --name "Search"`. A dialog named `Search notes` appears with focus in its searchbox.
-- **Keyboard entry.** Close the dialog, focus the page, and press `/`. Run `control-notes browser press --key "/"`. The same dialog appears and the page does not insert a slash.
-- **Title match.** Type `quarterly`. Run `control-notes browser fill --role searchbox --name "Search notes" --value "quarterly"`. The `Search results` list contains `Quarterly plan` and does not contain `Grocery list`.
-- **Body match.** Replace the query with `budget`. Run `control-notes browser fill --role searchbox --name "Search notes" --value "budget"`. The result `Quarterly plan` remains visible with a body-match excerpt.
-- **Open result.** Choose `Quarterly plan`. Run `control-notes browser click --role link --name "Quarterly plan"`. The dialog closes and the editor heading reads `Quarterly plan`.
-- **Empty state.** Reopen search and enter `volcano`. Run `control-notes browser fill --role searchbox --name "Search notes" --value "volcano"`. A status named `No matching notes` appears after search completes.
-- **Clear query.** Choose `Clear search`. Run `control-notes browser click --role button --name "Clear search"`. The searchbox is empty and the `Recent notes` region replaces the result list.
-- **CLI match.** Search from the terminal. Run `control-notes cli -- notes search "quarterly" --format json`. Exit code `0` and stdout contain one object whose title is `Quarterly plan`.
-- **CLI miss.** Search for an absent value. Run `control-notes cli -- notes search "volcano" --format json`. Exit code `0` and stdout are `[]`.
-- **Proof.** Capture the populated result state. Run `control-notes browser snapshot --aria --path artifacts/search/results.aria.txt` and `control-notes browser screenshot --path artifacts/search/results.png`. Both artifacts identify Notes, the query, and `Quarterly plan`.
+- **ツールバーから開く。** `Search` ボタンを選ぶ。`control-notes browser click --role button --name "Search"` を実行する。`Search notes` という名前のダイアログが現れ、その検索ボックスにフォーカスが当たる。
+- **キーボードから開く。** ダイアログを閉じ、ページにフォーカスを当てて `/` を押す。`control-notes browser press --key "/"` を実行する。同じダイアログが現れ、ページにスラッシュは入力されない。
+- **タイトルの一致。** `quarterly` と入力する。`control-notes browser fill --role searchbox --name "Search notes" --value "quarterly"` を実行する。`Search results` の一覧に `Quarterly plan` があり、`Grocery list` はない。
+- **本文の一致。** クエリを `budget` に置き換える。`control-notes browser fill --role searchbox --name "Search notes" --value "budget"` を実行する。検索結果の `Quarterly plan` は、本文の一致箇所の抜粋とともに表示されたままである。
+- **検索結果を開く。** `Quarterly plan` を選ぶ。`control-notes browser click --role link --name "Quarterly plan"` を実行する。ダイアログが閉じ、エディターの見出しが `Quarterly plan` になる。
+- **空の状態。** 検索を開き直し、`volcano` と入力する。`control-notes browser fill --role searchbox --name "Search notes" --value "volcano"` を実行する。検索の完了後に、`No matching notes` という名前のステータスが現れる。
+- **クエリを消す。** `Clear search` を選ぶ。`control-notes browser click --role button --name "Clear search"` を実行する。検索ボックスが空になり、結果の一覧が `Recent notes` リージョンに置き換わる。
+- **CLIでの一致。** ターミナルから検索する。`control-notes cli -- notes search "quarterly" --format json` を実行する。終了コードは `0` で、stdoutにタイトルが `Quarterly plan` のオブジェクトが1つ含まれる。
+- **CLIでの一致なし。** 存在しない値を検索する。`control-notes cli -- notes search "volcano" --format json` を実行する。終了コードは `0` で、stdoutは `[]` である。
+- **証明を残す。** 結果が表示されている状態を記録する。`control-notes browser snapshot --aria --path artifacts/search/results.aria.txt` と `control-notes browser screenshot --path artifacts/search/results.png` を実行する。どちらの成果物からも、Notesであること、クエリ、`Quarterly plan` が分かる。
 
 ## Gotchas
 
-- Pressing `/` while the editor or searchbox has focus inserts text instead of opening search.
-- Results update after a short debounce. Wait for the results list or empty status, not a fixed sleep.
-- Archived notes are excluded unless the user enables `Include archived`.
-- The CLI defaults to human-readable output. Use `--format json` for stable assertions.
-- Opening a result changes browser state. Reopen search before proving another query.
+- エディターや検索ボックスにフォーカスがあるときに `/` を押すと、検索は開かず、テキストが入力される。
+- 結果は短いデバウンスの後に更新される。固定時間のsleepではなく、結果の一覧か空のステータスを待つ。
+- アーカイブ済みのノートは、ユーザーが `Include archived` を有効にしないかぎり除外される。
+- CLIの既定の出力は、人が読むための形式である。安定したアサートには `--format json` を使う。
+- 検索結果を開くと、ブラウザの状態が変わる。別のクエリを証明する前に、検索を開き直す。

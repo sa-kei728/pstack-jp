@@ -1,11 +1,11 @@
 ### Visual parity
 
-**You own pixel-exact equivalence. The baseline is the spec. You do not touch it.** Equivalence is verified by image diff, not by eye.
+**ピクセル単位の完全な一致はあなたが責任を持つ。ベースラインが仕様である。それには手を触れない。** 一致は目視ではなく、画像の diff で検証する。
 
-1. Establish the baseline first, before any migration: a visual regression harness that screenshots the current component across its states, plus the target when matching two implementations. No baseline, no parity claim. A blocking prerequisite, not a follow-up.
-2. Anti-shortcut clauses, stated and held: no harness modifications, no baseline tampering, no component restructuring to make a diff pass. If the baseline looks wrong, stop and ask, don't edit it.
-3. Migrate one component at a time. Parallelize across worktrees, one owner per component (the **separate-before-serializing-shared-state** principle skill). Shared primitives migrate first as a blocking phase.
-4. Verify each component against its baseline via image diff on the matching surface via the control skill. A nonzero diff is a fail. Investigate the pixel delta. `/loop` per component until the diff is zero.
-5. Run **Opening a PR** per component or per safe batch.
+1. 移行を始める前に、まずベースラインを確立する。現在のコンポーネントを各状態でスクリーンショットに撮るビジュアルリグレッションのハーネスを用意し、2つの実装を一致させる場合は、目標とする側も撮る。ベースラインがなければ、一致しているとは主張できない。後回しにする作業ではなく、先に進むための前提条件である。
+2. 近道を禁じる条項を明言し、守る。diff を通すためにハーネスを変更しない、ベースラインを改ざんしない、コンポーネントを組み替えない。ベースラインが間違っているように見えたら、編集せずに、止まって尋ねる。
+3. コンポーネントは1つずつ移行する。worktree に分けて並列化し、コンポーネントごとに担当を1人置く(**separate-before-serializing-shared-state** 原則スキル)。共有プリミティブは、ほかをブロックするフェーズとして最初に移行する。
+4. 各コンポーネントを、control スキルを使って対応するサーフェスで、画像の diff によりベースラインに照らして検証する。diff がゼロでなければ不合格である。ピクセルの差分を調べる。diff がゼロになるまで、コンポーネントごとに `/loop` する。
+5. コンポーネントごと、または安全なまとまりごとに **Opening a PR** を実行する。
 
-**Reply:** components migrated, the diff result for each, the baseline harness location, what's left.
+**Reply:** 移行したコンポーネント、それぞれの diff の結果、ベースラインのハーネスの場所、残っていること。

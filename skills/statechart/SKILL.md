@@ -1,138 +1,138 @@
 ---
 name: statechart
-description: "Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report shortest bug paths for TLA+, and plain-English lemma graphs, proof trees, gaps, failing steps, native code, and custom axioms for Lean 4. Use for /statechart."
+description: "TLA+ モデルを TLC で、または Lean 4 の証明を検査し、Mermaid の図に描く。TLA+ ではバグに至る最短経路を報告する。Lean 4 では平易な言葉の補題グラフと証明木を描き、証明の抜け、失敗したステップ、ネイティブコード、独自の公理を報告する。/statechart で使う。"
 disable-model-invocation: true
 ---
 
 # Statechart
 
-Draw how a TLA+ system moves between states or how a Lean 4 proof works, in the operator's words.
+TLA+ のシステムが状態間をどう遷移するか、または Lean 4 の証明がどう成り立っているかを、オペレーターの言葉で図にする。
 
 ## Run
 
-`scripts/statechart` runs `scripts/statechart.ts` with Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
+`scripts/statechart` は、Node 22.18〜22.x、Node 23.6 以降、Bun 1.1.5 以降、Deno 2.0 以降のいずれかで `scripts/statechart.ts` を実行する。ネイティブの Windows では、Node 22.18〜22.x または Node 23.6 以降で `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` を実行する。最初の位置引数によって、TLA+ モードか Lean 4 モードかが決まる。どちらのモードでも、`--out DIR` は新規または空のディレクトリでなければならない。
 
 ### TLA+ models
 
-Work in a scratch folder outside the repo, write a TLA+ spec and its config, and run:
+リポジトリの外にある作業用フォルダで、TLA+ の仕様とその設定ファイルを書き、次を実行する。
 
 ```sh
 <skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 ```
 
-The first TLA+ run installs TLC and Java with mise and needs network access. `--tactics` applies only to `.lean` files and exits 2 on `.tla` inputs.
+TLA+ の初回実行時は、mise で TLC と Java をインストールするため、ネットワーク接続が必要になる。`--tactics` は `.lean` ファイルにだけ使える。`.tla` の入力に付けると終了コード 2 で終わる。
 
 ### Lean 4 proofs
 
-Run against a `.lean` file pinned to Lean `v4.34.1`, or a standalone `.lean` file with no `lean-toolchain`:
+Lean `v4.34.1` に固定された `.lean` ファイル、または `lean-toolchain` のない単独の `.lean` ファイルに対して実行する。
 
 ```sh
 <skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
 ```
 
-- `THEOREM` takes a full declaration name or a unique dotted suffix in `FILE.lean`. Unsafe declarations and non-theorem definitions exit 2.
-- Point `--out` at a scratch folder outside the repo so charts stay out of your checkout. Without `--out`, output goes to `<short-theorem>-proof` beside `FILE.lean`.
-- `--view FILE` applies a plain-English view module to `lemmas.mmd` and `proof.mmd`.
-- `--tactics` shows raw Lean tactic lines inside `proof.mmd` boxes.
-- `--config` applies only to TLA+ specs and exits 2 on `.lean` inputs.
-- Toolchain lookup checks `LEAN_SYSROOT`, then `lean` and `lake` on `PATH` from the package root, then a pinned `mise` `http:lean` install for `v4.34.1`. Every resolved binary must report `v4.34.1`. Any other pin or version exits 2.
-- Runs on a Lake package call `lake setup-file` in place. `lake setup-file` writes the gitignored `.lake/` folder and may create `lake-manifest.json` when the package has none. Copy the Lake package into a temporary folder first so `.lake/` stays out of your checkout.
+- `THEOREM` には、`FILE.lean` 内の宣言の完全な名前か、ドット区切りで一意に決まる末尾部分を渡す。unsafe な宣言と、定理ではない定義は、終了コード 2 で終わる。
+- 図が作業中のチェックアウトに混ざらないよう、`--out` にはリポジトリの外の作業用フォルダを指定する。`--out` を付けないと、出力は `FILE.lean` と同じ場所の `<short-theorem>-proof` に入る。
+- `--view FILE` は、平易な言葉で書いたビューモジュールを `lemmas.mmd` と `proof.mmd` に適用する。
+- `--tactics` は、`proof.mmd` のボックス内に Lean の tactic の行をそのまま表示する。
+- `--config` は TLA+ の仕様にだけ使える。`.lean` の入力に付けると終了コード 2 で終わる。
+- ツールチェーンは、`LEAN_SYSROOT`、パッケージルートから見た `PATH` 上の `lean` と `lake`、`v4.34.1` に固定した `mise` の `http:lean` インストール、の順に探す。見つかったバイナリはすべて `v4.34.1` を報告しなければならない。それ以外の固定指定やバージョンでは、終了コード 2 で終わる。
+- Lake パッケージに対して実行すると、その場で `lake setup-file` が呼ばれる。`lake setup-file` は gitignore 対象の `.lake/` フォルダに書き込み、パッケージに `lake-manifest.json` がなければ作成することもある。`.lake/` がチェックアウトに入らないよう、先に Lake パッケージを一時フォルダへコピーする。
 
 ## TLA+ workflow
 
 ### Write the spec
 
-- Write each rule the operator agrees to as an `INVARIANT`. A rule can check a screen, a result, a stored value, or a message. Add any variable a rule needs, and never weaken a rule to make it hold.
-- Write `Next` as a disjunction of actions, such as `YouPressPlay \/ YouPressStop`. Otherwise TLC names every step `Next`.
-- A state with no step out breaks `NoDeadlock`, even when it is a valid end state. If an `INVARIANT` or `PROPERTY` already uses `NoDeadlock`, the rule name is `CHECK_DEADLOCK`. Add a no-op end-state action to `Next`, such as `Done == phase \in {"paid", "failed"} /\ UNCHANGED vars`, and label it in `step()`.
+- オペレーターが同意したルールを、それぞれ `INVARIANT` として書く。ルールでは、画面、結果、保存された値、メッセージのどれを検査してもよい。ルールに必要な変数は追加する。ルールを成り立たせるためにルールを弱めることは、決してしない。
+- `Next` は、`YouPressPlay \/ YouPressStop` のようにアクションの選言として書く。そうしないと、TLC はすべてのステップを `Next` と名付ける。
+- 出ていくステップのない状態は、正当な終了状態であっても `NoDeadlock` に違反する。`INVARIANT` か `PROPERTY` がすでに `NoDeadlock` という名前を使っている場合、ルール名は `CHECK_DEADLOCK` になる。`Done == phase \in {"paid", "failed"} /\ UNCHANGED vars` のような何もしない終了状態のアクションを `Next` に加え、`step()` でラベルを付ける。
 
 ### Pick the TLA+ chart
 
-Put the operator's state labels, arrow labels, phases, colors, and title in a `--view FILE` module. Its `state(vars)` export picks the chart shape:
+オペレーター向けの状態ラベル、矢印ラベル、フェーズ、色、タイトルを、`--view FILE` のモジュールに書く。図の形は、このモジュールがエクスポートする `state(vars)` で決まる。
 
-- A string draws a flat chart: `export const state = (v) => (v.paid ? "Paid" : "Paying");`
-- An array draws parent states: `export const state = (v) => v.main.split(".");`
-- An object draws one parallel region per key: `export const state = (v) => ({ Playback: v.playback, Volume: v.volume });`
+- 文字列を返すと、平坦な図になる: `export const state = (v) => (v.paid ? "Paid" : "Paying");`
+- 配列を返すと、親状態を描く: `export const state = (v) => v.main.split(".");`
+- オブジェクトを返すと、キーごとに1つの並行領域を描く: `export const state = (v) => ({ Playback: v.playback, Volume: v.volume });`
 
-Label states with what the operator sees or cares about, such as "Paying" or "Lease held, write pending", without variable names. In `vars`, a TLA+ sequence is an object keyed from 1, so `v.pc[1]` is `pc[1]`. A set is an array.
+状態には、"Paying" や "Lease held, write pending" のように、オペレーターが目にするものや気にすることをラベルとして付ける。変数名は入れない。`vars` の中では、TLA+ の列は 1 から始まるキーを持つオブジェクトになるので、`v.pc[1]` が `pc[1]` に当たる。集合は配列になる。
 
-Export `step(action, from, to)` to label arrows from the TLC action name and the before and after `vars`. Write what the operator sees happen, such as "you press play" or "the connect fails", without code or TLA+ action names. Give two actions the same label when they produce the same chart transition so they share one arrow.
+`step(action, from, to)` をエクスポートし、TLC のアクション名と前後の `vars` から矢印にラベルを付ける。"you press play" や "the connect fails" のように、オペレーターから見て何が起きるかを書く。コードや TLA+ のアクション名は使わない。2つのアクションが図の上で同じ遷移になるときは、同じラベルを付けて1本の矢印にまとめる。
 
-When a step requires a condition, append it in brackets in the operator's words, such as `you press play [while the file loads]`. In a regions chart, omit brackets for other regions. The command adds other-region conditions automatically, such as `[when Offline]`, and custom brackets overwrite them. When an unlabeled value decides the target state, name the outcome in the label, such as "the roster read fails".
+ステップに条件が必要なときは、`you press play [while the file loads]` のように、オペレーターの言葉で角括弧に入れて末尾に付ける。領域に分かれた図では、ほかの領域についての角括弧は書かない。ほかの領域の条件は `[when Offline]` のようにコマンドが自動で付け、自分で書いた角括弧があるとそちらで上書きされる。ラベルに表れない値によって遷移先が決まるときは、"the roster read fails" のように、結果をラベルに書く。
 
-The view can also export three optional properties:
+ビューは、次の3つの省略可能なプロパティもエクスポートできる。
 
-- `group(vars)` returns a phase name. A chart state gets no color when its model states belong to different groups.
-- `colors` maps each group name to `blue`, `orange`, `purple`, `yellow`, `teal`, `tan`, or `pink`.
-- `title` sets the chart heading.
+- `group(vars)` はフェーズ名を返す。図の状態に対応するモデルの状態が別々のグループに属していると、その状態には色が付かない。
+- `colors` は、各グループ名を `blue`、`orange`、`purple`、`yellow`、`teal`、`tan`、`pink` のいずれかに対応付ける。
+- `title` は図の見出しを設定する。
 
-Make `state()`, `group()`, and `step()` depend only on their arguments. The command calls `state()` and `group()` at most once per model state, calls `step()` at most once per step, and reuses those answers for both the chart and `report.md`.
+`state()`、`group()`、`step()` の結果は、引数だけで決まるようにする。コマンドは `state()` と `group()` をモデルの状態ごとに最大1回、`step()` をステップごとに最大1回呼び出し、その答えを図と `report.md` の両方で使い回す。
 
-The chart omits steps that stay inside one state label. Split a label when the operator must see such a step.
+同じ状態ラベルの中にとどまるステップは、図に描かれない。そのステップをオペレーターに見せなければならないときは、ラベルを分割する。
 
-Aim for 20 arrows or fewer. First coarsen `state()` labels. Merge values that behave alike, and drop details the operator does not need, such as an in-flight call whose return changes nothing. Keep every bug-path state and every mark. Never turn a `breaks` state into `mayBreak` or merge states that break different rules. If the chart is still too busy, return `null` from `step()` for unneeded steps, such as a universal reset or a duplicate arrow. When you hide steps, follow four rules:
+矢印は20本以下を目安にする。まず `state()` のラベルを粗くする。同じように振る舞う値は統合し、戻ってきても何も変わらない実行中の呼び出しなど、オペレーターに不要な詳細は落とす。バグの経路上の状態とマークは、すべて残す。`breaks` の状態を `mayBreak` に変えたり、別々のルールに違反する状態を統合したりすることは、決してしない。それでも図が込み入りすぎているなら、全体のリセットや重複する矢印など、不要なステップに対して `step()` から `null` を返す。ステップを隠すときは、次の4つのルールに従う。
 
-- Keep every chart state reachable by arrows from a start state.
-- Keep at least one outgoing arrow from every chart state that can step in the model.
-- Hide all steps behind an arrow, or none of them, so you do not narrow its condition.
-- List the hidden steps in the hand-off.
+- 図のすべての状態に、開始状態から矢印をたどって到達できるようにしておく。
+- モデル上で先に進める状態には、図でも出ていく矢印を少なくとも1本残す。
+- 1本の矢印の元になっているステップは、すべて隠すか、1つも隠さないかのどちらかにする。一部だけ隠すと、矢印の条件が狭まってしまう。
+- 隠したステップを、引き渡し時に一覧にする。
 
 ### Read the TLA+ report
 
-- A state gets `breaks` when every model state behind it breaks a rule, and `mayBreak` when only some do. The Legend lists broken rules per mark and merges multiple rules onto one mark, so state in the hand-off which state breaks which rule. In a regions chart, a state gets a mark when every combination of region states that includes it can break a rule. When a combination can break a rule and none of its states has a mark, every state in that combination gets a mark.
-- TLC explores past broken states, so the chart includes post-bug states and an unbounded model can run forever. Keep constants small or add a `CONSTRAINT`.
-- With `VIEW` or `SYMMETRY`, TLC collapses equivalent states into one representative. An arrow can point to that representative instead of the state the step reached, and `report.md` notes when it does.
-- TLC checks rules on states past a `CONSTRAINT` or `ACTION_CONSTRAINT`, but does not explore them or check them for deadlock. The chart draws a past-bound state only when a shortest bug path ends there, and `report.md` gives that path. TLC also checks rules after steps excluded by `ACTION_CONSTRAINT`, even when another path reaches the next state. The chart draws an excluded step only when a shortest bug path ends with it.
-- The command runs TLC with one worker on the config as written. When a rule breaks, it drops that rule and reruns TLC until no rule breaks. Reruns after the first break stop at 100,000 distinct states. If a rerun hits that cap or stops on an error, `report.md` lists skipped rules under "Rules not checked" and the chart leaves them unmarked. Those rules may hold or break. Remove broken rules from the config or shrink the model to check them. Because the cap module changes TLC's variable order, a `PROPERTY` rerun can return a different counterexample.
-- `tlc.out` holds TLC's output on the config as written. When the chart omits a broken rule's bug path, `tlc-RULE.out` holds the output of the run that found it. When Java runs with `-XX:+UseParallelGC` and TLC repeats its first warning, `tlc.out` records that warning once because TLC omits the duplicate from `-tool` output.
+- 状態の元になっているモデルの状態がすべてルールに違反するなら `breaks`、一部だけが違反するなら `mayBreak` が付く。Legend は違反したルールをマークごとに並べ、複数のルールを1つのマークにまとめるので、どの状態がどのルールに違反するかを引き渡し時に明記する。領域に分かれた図では、ある状態を含む領域状態の組み合わせがすべてルールに違反しうるとき、その状態にマークが付く。ルールに違反しうる組み合わせの中に、マークの付いた状態が1つもないときは、その組み合わせのすべての状態にマークが付く。
+- TLC は違反した状態の先も探索するため、図にはバグ発生後の状態も含まれ、有界でないモデルでは実行が永久に終わらないことがある。定数を小さく保つか、`CONSTRAINT` を加える。
+- `VIEW` や `SYMMETRY` を使うと、TLC は等価な状態を1つの代表にまとめる。矢印は、ステップが実際に到達した状態ではなく、その代表を指すことがある。その場合は `report.md` に注記が付く。
+- TLC は、`CONSTRAINT` や `ACTION_CONSTRAINT` を超えた状態でもルールを検査するが、その先は探索せず、デッドロックも検査しない。制約を超えた状態が図に描かれるのは、バグに至る最短経路がそこで終わるときだけで、その経路は `report.md` に載る。TLC は、`ACTION_CONSTRAINT` で除外されたステップの後でも、次の状態に別の経路で到達できる場合を含めて、ルールを検査する。除外されたステップが図に描かれるのは、バグに至る最短経路がそのステップで終わるときだけである。
+- コマンドは、書かれたままの設定で、ワーカー1つで TLC を実行する。ルールが破られると、そのルールを外して TLC を再実行し、破られるルールがなくなるまで繰り返す。最初の違反より後の再実行は、異なる状態が 100,000 個に達した時点で止まる。再実行がこの上限に達するかエラーで止まると、`report.md` は飛ばしたルールを "Rules not checked" の下に並べ、図ではそれらのルールにマークを付けない。それらのルールは、成り立つかもしれないし、破られるかもしれない。検査するには、破られたルールを設定から外すか、モデルを小さくする。上限を設けるモジュールは TLC の変数の順序を変えるため、`PROPERTY` の再実行では別の反例が返ることがある。
+- `tlc.out` には、書かれたままの設定での TLC の出力が入る。破られたルールのバグ経路が図から省かれているときは、それを見つけた実行の出力が `tlc-RULE.out` に入る。Java を `-XX:+UseParallelGC` 付きで実行し、TLC が最初の警告を繰り返すとき、`tlc.out` にはその警告が1回だけ記録される。TLC が `-tool` の出力から重複を省くためである。
 
 ## Lean 4 workflow
 
-One run elaborates `FILE.lean` once and writes up to four files into `--out`:
+1回の実行で `FILE.lean` を1度だけエラボレートし、最大4つのファイルを `--out` に書き出す。
 
-- `lemmas.mmd` draws the theorem dependency `flowchart TD`, capped at 60 nodes. Each lemma leads with its docstring summary, clipped on word or clause boundaries, above its short name, and the legend notes `Arrows mean uses`. Solid edges cross compiler auxiliaries only. Dotted `via def` edges cross user definitions, opaques, or inductives. Thick edges trace shortest unproven paths.
-- `proof.mmd` draws the proof tree `flowchart TD` when the theorem has tactic steps, capped at 40 blocks. Boxes omit type and binder preambles and strip repeated parent prefixes like `mp.` from nested splits. They translate the standard Lean case tags `mp`, `mpr`, `inl`, `inr`, `zero`, `succ`, `nil`, `cons`, `true`, and `false` into plain English. Without `--tactics`, boxes omit raw tactic scripts and show claims, new local assumptions, invoked lemmas, and outcomes: `Proven`, `Unproven gap (sorry)`, `Failing step`, `Open goal`, or `Depends on unproven gap`.
-- `report.md` lists the audit verdict, shortest unproven paths, full axiom list, untruncated hypotheses, goals, and tactic scripts per block, lemma statements, and Lean diagnostics scoped to the target theorem.
-- `facts.json` stores `format: 1` JSON from `scripts/lean/Extract.lean`.
+- `lemmas.mmd` は、定理の依存関係を `flowchart TD` で描く。上限は60ノード。各補題は、docstring の要約(単語や節の区切りで切り詰める)を先頭に置き、その下に短い名前を置く。凡例には `Arrows mean uses` と記される。実線の辺は、コンパイラが生成した補助定義だけを経由する。点線の `via def` の辺は、ユーザー定義、opaque、帰納型を経由する。太い辺は、未証明に至る最短経路をたどる。
+- `proof.mmd` は、定理に tactic のステップがあるときに、証明木を `flowchart TD` で描く。上限は40ブロック。ボックスは型や束縛の前置きを省き、入れ子の分岐からは `mp.` のような親の接頭辞の繰り返しを取り除く。Lean の標準の case タグである `mp`、`mpr`、`inl`、`inr`、`zero`、`succ`、`nil`、`cons`、`true`、`false` は、平易な英語に置き換える。`--tactics` を付けないと、ボックスは tactic スクリプトをそのまま載せず、主張、新しい局所仮定、使った補題、結果を示す。結果は `Proven`、`Unproven gap (sorry)`、`Failing step`、`Open goal`、`Depends on unproven gap` のいずれかである。
+- `report.md` には、監査の判定、未証明に至る最短経路、公理の完全な一覧、ブロックごとの省略なしの仮定・ゴール・tactic スクリプト、補題の主張、対象の定理に絞った Lean の診断が載る。
+- `facts.json` には、`scripts/lean/Extract.lean` が出力する `format: 1` の JSON が入る。
 
 ### Write a Lean 4 view
 
-Put plain-English titles, claim summaries, group names, and branch descriptions in a `--view FILE` module:
+平易な言葉で書いたタイトル、主張の要約、グループ名、分岐の説明を、`--view FILE` のモジュールに書く。
 
-- `title` is a string or `{ lemmas?: string, proof?: string }`.
-- `lemma(info)` returns a plain-English string, `{ label, group?, hide? }`, `null` to hide a clean supporting lemma, or `undefined`.
-- `group(info)` returns a plain-English subgraph title to replace raw module names, `null`, or `undefined`.
-- `branch(info)` returns a plain-English string or `{ label, detail? }` for a proof-tree node. `info` carries stable `id` values like `"root"` and `"root.0"`, plus `goal`, `newHyps`, `tactics`, `lemmas`, `status`, `caseTag`, `rawCaseTag`, `depth`, `isRoot`, `isLeaf`, and `times`. When `times > 1` folds branches with different goals, `info.goal` is `""` and `info.newHyps` is empty.
-- `caseLabel(tag, info)` returns a plain-English edge label for a split branch, or `undefined`.
+- `title` は、文字列または `{ lemmas?: string, proof?: string }`。
+- `lemma(info)` は、平易な言葉の文字列、`{ label, group?, hide? }`、問題のない補助補題を隠すための `null`、`undefined` のいずれかを返す。
+- `group(info)` は、モジュール名の代わりに使う平易な言葉のサブグラフのタイトル、`null`、`undefined` のいずれかを返す。
+- `branch(info)` は、証明木のノードに対して、平易な言葉の文字列または `{ label, detail? }` を返す。`info` は、`"root"` や `"root.0"` のような安定した `id` の値に加え、`goal`、`newHyps`、`tactics`、`lemmas`、`status`、`caseTag`、`rawCaseTag`、`depth`、`isRoot`、`isLeaf`、`times` を持つ。`times > 1` によってゴールの異なる分岐が折りたたまれているとき、`info.goal` は `""`、`info.newHyps` は空になる。
+- `caseLabel(tag, info)` は、分岐した枝に付ける平易な言葉の辺ラベル、または `undefined` を返す。
 
-The compiler enforces three soundness rules:
+コンパイラは、健全性に関する次の3つのルールを強制する。
 
-- A view can never hide the target theorem, any node with `sorry` or a failing step, any custom axiom, any native computation node, or any lemma that depends on an unproven gap or axiom. If a view tries to hide one, the command exits 2.
-- A view can never change trust classes or turn an unproven branch green. Status classes, red or amber shapes, thick edges, and trust badges always come from Lean facts.
-- When a view hides a clean supporting lemma, the compiler bridges transitive dependency edges across it, preserves all axioms so `checkAxioms` still agrees with `Lean.collectAxioms`, and records the hidden count in the chart legend and `report.md`.
+- ビューで、対象の定理、`sorry` や失敗したステップのあるノード、独自の公理、ネイティブ計算のノード、未証明の抜けや公理に依存する補題を隠すことは、決してできない。隠そうとすると、コマンドは終了コード 2 で終わる。
+- ビューで、信頼の区分を変えたり、未証明の枝を緑にしたりすることは、決してできない。状態のクラス、赤や琥珀色の図形、太い辺、信頼のバッジは、常に Lean の事実から決まる。
+- ビューが問題のない補助補題を隠すと、コンパイラはその補題をまたいで推移的な依存の辺をつなぎ、`checkAxioms` が引き続き `Lean.collectAxioms` と一致するようにすべての公理を保ち、隠した数を図の凡例と `report.md` に記録する。
 
 ### Exit codes and trust boundary
 
-- Exit `0` means a closed proof that uses at most `propext`, `Classical.choice`, and `Quot.sound`.
-- Exit `1` means an audit finding: `sorry`, a failing step in the target theorem, an open goal, unchecked native code such as `native_decide` or `Lean.ofReduceBool`, or a custom axiom.
-- Exit `2` means invalid arguments, a bad `--view` export or soundness violation, an unsupported Lean pin, a `module`-header file, a missing or ambiguous theorem, or a `checkAxioms` or `checkTree` invariant failure.
-- Exit `130` or `143` means `SIGINT` or `SIGTERM` stopped the run, killed the worker process group, and wrote nothing.
+- 終了コード `0` は、使う公理が多くても `propext`、`Classical.choice`、`Quot.sound` だけの、閉じた証明であることを意味する。
+- 終了コード `1` は、監査の指摘があることを意味する。`sorry`、対象の定理の中の失敗したステップ、未解決のゴール、`native_decide` や `Lean.ofReduceBool` のような検査されないネイティブコード、独自の公理のいずれかである。
+- 終了コード `2` は、無効な引数、`--view` のエクスポートの不備や健全性違反、対応していない Lean の固定指定、`module` ヘッダーを持つファイル、定理が見つからないか一意に決まらないこと、`checkAxioms` または `checkTree` の不変条件の失敗のいずれかを意味する。
+- 終了コード `130` または `143` は、`SIGINT` または `SIGTERM` によって実行が止まり、ワーカーのプロセスグループが強制終了され、何も書き出されなかったことを意味する。
 
-Tactic extraction elaborates package code, so Lean charts explain proofs and do not replace a standalone build or axiom verification gate.
+tactic の抽出では、パッケージのコードをエラボレートする。そのため、Lean の図は証明を説明するものであり、独立したビルドや公理の検証ゲートの代わりにはならない。
 
 ## Show the chart
 
-Show `chart.mmd` for TLA+, or `lemmas.mmd` first with `proof.mmd` as an optional drill-down for Lean 4, as `mermaid` code blocks.
+TLA+ では `chart.mmd` を、Lean 4 ではまず `lemmas.mmd` を、任意の詳細として `proof.mmd` を、`mermaid` のコードブロックで示す。
 
-For TLA+, the chart budget is 500 states counted by TLC on the config as written. Above 500 states, the command draws only bug paths and writes no `chart.mmd` when no rule breaks. It still checks each rule, and `report.md` gives the state count and each bug path. Shrink the model to draw the whole graph.
+TLA+ の図の上限は、書かれたままの設定で TLC が数えて500状態である。500状態を超えると、コマンドはバグの経路だけを描き、破られたルールがなければ `chart.mmd` を書き出さない。その場合も各ルールは検査され、状態数と各バグの経路は `report.md` に載る。グラフ全体を描くには、モデルを小さくする。
 
-Render charts with Pele per `references/render.md` when the operator asks for an image or a chart is too large to read as text. Do not use another renderer unless the operator asks for it.
+オペレーターが画像を求めたときや、図が大きすぎてテキストでは読めないときは、`references/render.md` に従って Pele で描画する。オペレーターに求められない限り、ほかのレンダラーは使わない。
 
 ## Hand off
 
-Give the operator each chart, its Mermaid text, and the command to regenerate the files into a new `--out` folder.
+オペレーターに、それぞれの図、その Mermaid テキスト、新しい `--out` フォルダにファイルを再生成するコマンドを渡す。
 
-- For TLA+, add one line per bug with the rule, the operator's sentence for that rule, and the numbered path from `report.md`. State what the model leaves out and any steps hidden by `--view`.
-- For Lean 4, lead with the plain-English lemma chart `lemmas.mmd` and include `proof.mmd` as an optional drill-down. List each unproven path and the exit verdict from `report.md`, and note any supporting lemmas hidden by `--view`.
+- TLA+ では、バグごとに1行を加え、ルール、そのルールを表すオペレーターの文、`report.md` にある番号付きの経路を書く。モデルが省いているものと、`--view` で隠したステップを明記する。
+- Lean 4 では、平易な言葉の補題の図 `lemmas.mmd` を先頭に置き、任意の詳細として `proof.mmd` を添える。`report.md` にある未証明の経路をそれぞれ挙げ、終了時の判定を示し、`--view` で隠した補助補題があれば書き添える。
 
-When a TLA+ model describes code, replay each bug path against the real code as a test or live repro, one step per action. If a bug does not occur, treat the model as wrong until you prove otherwise.
+TLA+ のモデルがコードを表しているときは、各バグの経路を、1アクションにつき1ステップで、テストまたは実環境での再現として実際のコードに対して再生する。バグが起きなければ、そうでないと証明できるまでは、モデルのほうが間違っているとみなす。

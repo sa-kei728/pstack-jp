@@ -1,182 +1,182 @@
-# Recipes and pitfalls
+# レシピと落とし穴
 
-Prompts worth copying, then the mistakes everyone makes once. Swap in your own paths and finish conditions. The recipes are deliberately informal. That's how they get typed in practice, and the skills read intent fine.
+前半はコピーして使う価値のあるプロンプト、後半は誰もが一度はやるミスです。パスと完了条件は自分のものに置き換えてください。レシピはわざとくだけた書き方にしてあります。実際にはそのように入力されるものですし、スキルは意図を問題なく読み取ります。
 
-![She tastes a finished dish while robots cook from a recipe box, with pinned cards reading /how, /tdd, and /loop above the counter.](./images/recipes.jpg)
+![ロボットたちがレシピ箱を見ながら料理をし、人物が完成した料理を味見している。カウンターの上には /how、/tdd、/loop と書かれたカードが留められている。](./images/recipes.jpg)
 
-## Understand an unfamiliar subsystem
+## なじみのないサブシステムを理解する
 
 ```text
-use /how first to understand how this initialization works. then use /why to figure out why it broke recently.
+まず /how を使って、この初期化の仕組みを理解して。それから /why を使って、最近壊れた理由を突き止めて。
 ```
 
-Mechanics first, history second. Each skill's report tells you which sources it searched, so you know what the answer is grounded in.
+仕組みが先、経緯は後です。各スキルのレポートには調べた情報源が書かれているので、答えが何に基づいているかが分かります。
 
-## Restate a noisy report before touching code
+## コードに触る前に、まとまりのない報告を言い直させる
 
 ```text
-/poteto-mode read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
+/poteto-mode このスレッドを読んで。根本にある問題を、自分の言葉で分かりやすく言い直して。コードはまだ変えないで。
 ```
 
-A misreading shows up in the restatement, where it costs one message to correct. Keep your own theory to yourself until the agent has stated its own. `/in-your-own-words` asks for the restatement alone, with no playbook.
+読み違いは言い直しの段階で表に出るので、メッセージ1通で正せます。エージェントが自分の見立てを述べるまで、あなたの仮説は伏せておいてください。`/in-your-own-words` は、playbookを使わずに言い直しだけを求めます。
 
-## Sharpen a prompt before you send it
+## 送る前にプロンプトを磨く
 
 ```text
-/sharpen write the onboarding doc for the new billing service.
+/sharpen 新しい課金サービスのオンボーディング資料を書いて。
 ```
 
-The agent names what an expert would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. It hands back your prompt rewritten to ask for that and doesn't do the task. Send the rewrite when it reads right.
+エージェントは、専門家ならするのにあなたが頼んでいないこと、専門家が出発点にする素材、その手法とツール、そして結果が正しいことを外から確かめる方法を挙げます。それらを求める形に書き直したプロンプトを返し、タスク自体は行いません。読んで納得できたら、書き直したプロンプトを送ってください。
 
-## Prototype before you pick
+## 選ぶ前にプロトタイプを作る
 
 ```text
-/poteto-mode prototype a few options for the settings layout. put them behind a switcher and send me screenshots of each.
+/poteto-mode 設定画面のレイアウト案をいくつかプロトタイプで作って。切り替えられるようにして、それぞれのスクリーンショットを送って。
 ```
 
-You pick from things that run, not from descriptions. The agent answers its own layout and timing questions along the way.
+説明文からではなく、実際に動くものから選べます。レイアウトやタイミングに関する疑問は、エージェントが作業しながら自分で解決します。
 
-## Turn a settled design into a plan
+## 固まった設計を計画にする
 
 ```text
-/poteto-mode turn this design into a plan. small verifiable PRs, each with its own proof.
+/poteto-mode この設計を計画にして。検証できる小さなPRに分けて、それぞれに証明を付けて。
 ```
 
-Ask only after the design settles. The plan is the deliverable, and it names the playbook that will execute it.
+依頼するのは、設計が固まってからにしてください。計画そのものが成果物で、それを実行するplaybookの名前も書かれます。
 
-## Get a second opinion on a design
+## 設計についてセカンドオピニオンをもらう
 
 ```text
-ask /arena for a second opinion on this thread and our approach
+このスレッドと私たちの方針について、/arena にセカンドオピニオンを求めて
 ```
 
-Your current design becomes one candidate among several, and the synthesis tells you whether the panel found something better or confirmed what you had. It costs little next to a design that is expensive to reverse.
+現在の設計は、いくつかある候補の1つになります。統合結果を見れば、パネルがより良い案を見つけたのか、手元の案を裏づけたのかが分かります。後戻りの高くつく設計に比べれば、わずかなコストです。
 
-## Check independent slices in parallel
+## 独立した部分を並列で確認する
 
 ```text
-/swarm check every package under packages/ against its check.sh. one worker per package. one report.
+/swarm packages/ 以下のすべてのパッケージを、それぞれの check.sh で確認して。パッケージごとにワーカーを1つ。レポートは1つにまとめて。
 ```
 
-Each worker owns one package. The parent waits for every slice and returns one `PASS`, `ISSUES`, or `BLOCKED` report instead of raw worker dumps.
+各ワーカーが1つのパッケージを担当します。親エージェントはすべての部分が終わるのを待ち、ワーカーの生の出力を並べる代わりに、`PASS`、`ISSUES`、`BLOCKED` のいずれかのレポートを1つ返します。
 
-## Review a branch skeptically
+## ブランチを疑いの目でレビューする
 
 ```text
-/interrogate the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's an actual bug or regression in behavior.
+/interrogate ブランチ全体を、ただし疑いの目で見て。まだ何も変えないで。実際のバグか振る舞いのリグレッションでない限り、細かい指摘は不要。
 ```
 
-The qualifiers do real work. "don't change anything yet" keeps it read-only, and the nitpick rule pre-filters the noise so the verified findings are worth your time.
+こうした条件には実際の効果があります。「まだ何も変えないで」は読み取り専用に保ち、細かい指摘についてのルールはノイズをあらかじめ取り除きます。そのため、検証済みの指摘は時間をかけて読む価値のあるものになります。
 
-## Fix a bug through a failing test
+## 失敗するテストからバグを直す
 
 ```text
-/poteto-mode repro the duplicate write first. if there's a cheap test path, /tdd it. then fix and rerun.
+/poteto-mode まず二重書き込みを再現して。手軽にテストできる方法があれば、/tdd で進めて。それから直して再実行して。
 ```
 
-"if there's a cheap test path" matters. Forcing a test through brittle mocks proves less than running the real command, and the playbook is allowed to say so.
+「手軽にテストできる方法があれば」が重要です。壊れやすいモックを使って無理にテストを書いても、実際のコマンドを動かすより証明力は劣ります。playbookには、そう伝えることが認められています。
 
-## Repro and fix a report with proof
+## 報告された問題を再現し、証明付きで直す
 
 ```text
-/poteto-mode repro this with /verify-<app>. if it repros on main, fix it and show me a video as proof.
+/poteto-mode /verify-<app> でこれを再現して。mainで再現するなら、直して、証明として動画を見せて。
 ```
 
-"if it repros on main" lets the run stop early when the bug is already gone. The video lets you check the fix before you read the diff.
+「mainで再現するなら」と書いておくと、バグがすでになくなっている場合に早く終えられます。動画があれば、diffを読む前に修正を確認できます。
 
-## Prove a property tests rarely reach
+## テストがめったに届かない性質を証明する
 
 ```text
-/create-formal-verification-skill the retry queue. a message must never be delivered twice.
+/create-formal-verification-skill 再試行キュー。メッセージは決して二重に配信されてはならない。
 ```
 
-You get one property checked in every case within a stated scope, a counterexample in your code's terms if the code already breaks it, and a project skill the next agent runs on any change to that code.
+得られるのは、明示した範囲内のすべてのケースで確かめた1つの性質、コードがすでにその性質を破っている場合はコードの用語で書かれた反例、そして次のエージェントがそのコードを変更するたびに実行するプロジェクト用スキルです。
 
-## Vet a number before you post it
+## 投稿する前に数値を精査する
 
 ```text
-/benchmark-checklist vet this 40% speedup before it goes in the pr description
+/benchmark-checklist この40%の高速化を、PRの説明に載せる前に精査して
 ```
 
-You get faster, slower, no measurable difference, or inconclusive, with the run count, the range, and what limits the number.
+結果は、速い、遅い、測定できる差なし、結論を出せない、のいずれかです。実行回数、範囲、数値を制限している要因も示されます。
 
-## Stop correcting the same mistake
+## 同じミスを正し続けるのをやめる
 
 ```text
-/correct agents keep adding new config flags without registering them in the schema
+/correct エージェントが、スキーマに登録せずに新しい設定フラグを追加し続けている
 ```
 
-The fix lands in the repo as architecture, a type, a lint, or a test, so the next agent can't make the mistake.
+修正は、アーキテクチャ、型、lint、テストのいずれかとしてリポジトリに入るので、次のエージェントは同じミスをしようがありません。
 
-## Ask how without starting the work
+## 作業を始めずに使い方を聞く
 
 ```text
-/poteto-help how do i get poteto-mode to stay on every turn?
+/poteto-help 毎ターンpoteto-modeを有効なままにするには?
 ```
 
-You get an answer, a prompt to send, and a link to the source. Nothing runs until you send that prompt.
+答え、送るべきプロンプト、情報源へのリンクが返ってきます。そのプロンプトを送るまで、何も実行されません。
 
-## Keep a run honest while you're away
+## 席を外している間も実行をごまかさせない
 
 ```text
-im going to bed, keep going autonomously until every fixture passes. do not stop. keep a decision log i can audit in the morning.
+もう寝るので、すべてのフィクスチャが通るまで自律的に続けて。止まらないで。朝に監査できるように、判断ログを残しておいて。
 ```
 
-The full contract is on the [overnight page](./07-overnight.md). The short form works once the task and finish condition are already in the conversation.
+完全な取り決めは [夜間実行のページ](./07-overnight.md) にあります。タスクと完了条件がすでに会話に出ていれば、この短い形で十分です。
 
-## Redirect a drifting run
+## 脱線した実行の向きを戻す
 
-Steering prompts are one line:
-
-```text
-i said the goal is to repro. i did not ask for a fix yet.
-```
+方向を修正するプロンプトは1行です。
 
 ```text
-apply prove it works. show me the real output, not the build log.
+目的は再現だと言ったはず。修正はまだ頼んでいない。
 ```
 
 ```text
-/unslop that, no emdashes
+prove it works を適用して。ビルドログではなく、実際の出力を見せて。
 ```
 
-You rarely need more words. You need the right name, and [the principles page](./08-principles.md) is the vocabulary.
+```text
+/unslop それを直して。emダッシュは禁止
+```
 
-## Get the reply in plain words
+これ以上の言葉が必要になることはめったにありません。必要なのは適切な名前で、その語彙が [原則のページ](./08-principles.md) にあります。
+
+## 返信を分かりやすい言葉で受け取る
 
 ```text
 /bro
 ```
 
-That's the whole prompt. [`/bro`](../../skills/bro/SKILL.md) restates the last message like one human talking to another, no jargon, shorter. Use it when a reply is technically thorough and you still don't know what it said.
+プロンプトはこれだけです。[`/bro`](../../skills/bro/SKILL.md) は、直前のメッセージを人が人に話すような言葉で、専門用語を使わず、より短く言い直します。返信は技術的に行き届いているのに、結局何を言っているのか分からないときに使ってください。
 
-## Catch up on a chat you left running
+## 動かしたままのチャットの状況をつかむ
 
 ```text
 /ketchup
 ```
 
-[`/ketchup`](../../skills/ketchup/SKILL.md) tells you in plain words what changed since your last message, then lists each call waiting on you with its pick, evidence, and risk. It changes nothing while it reports.
+[`/ketchup`](../../skills/ketchup/SKILL.md) は、あなたの最後のメッセージ以降に何が変わったかを分かりやすい言葉で伝え、続いて、あなたの判断を待っている事項を、推奨する選択、証拠、リスクとともに一覧にします。報告の間は何も変更しません。
 
-To watch the catch-up instead, run [`/ketchup-video`](../../skills/ketchup-video/SKILL.md). It shows what happened in a short subtitled video of slides, and lists the calls waiting on you as text under it.
+動画で状況をつかみたいときは、代わりに [`/ketchup-video`](../../skills/ketchup-video/SKILL.md) を実行します。何が起きたかを字幕付きの短いスライド動画で見せ、その下に、あなたの判断を待っている事項をテキストで一覧にします。
 
-## The pitfalls
+## 落とし穴
 
-- **Enumerating skills in the prompt.** "use /architect then /arena then /interrogate" reorders steps the playbook already sequences. State the goal and constraints. Name a skill only to override a default.
-- **A vague finish condition.** "make it better" gives `/loop` nothing to check. Give a command or artifact that can pass or fail.
-- **Leading with your theory of the cause.** The agent searches wherever you pointed. Ask it to restate the problem first, then share your hunch.
-- **Taking the first design.** One attempt locks in the first shape the model thought of. Ask for prototypes or `/architect` and pick from evidence.
-- **Polishing an abstract plan.** Adversarial review of a plan with no code behind it invents risks that will never happen. Settle the open questions with prototypes, then review what got built.
-- **Parallel agents in one worktree.** They overwrite each other, and nobody can tell which agent changed what. Run them as cloud agents, or say "own worktree per attempt".
-- **Looping before you trust the loop.** A loop that can't verify its own work only makes unchecked work faster. Get the verification skill working first.
-- **Trusting an unvetted number.** A warm cache or a skipped code path can fake a speedup. Run `/benchmark-checklist` before the number goes anywhere.
-- **Correcting the same mistake by hand.** A correction in chat helps one run. `/correct` fixes the repo so no later run repeats it.
-- **Using `/arena` for coverage.** `/arena` repeats one design or code brief, then picks a base and grafts the best parts. `/swarm` partitions slices or declared race arms and aggregates one report.
-- **Accepting every review comment.** Bots and humans both file real catches and noise in one list. `/interrogate` keeps only the findings a rerun proves and lists what it dropped and why, and you can override either way.
-- **Treating `auto` as a model slug.** `auto` and `inherit-parent` mean "omit the model field so the subagent inherits the parent chat model." [Setup](./01-setup.md) covers the roles.
-- **Reporting success off a green build.** A build proves it compiles. Ask for the real command, flow, stored value, or profile, and expect the evidence in the reply.
-- **Writing a `SKILL.md` freehand.** Route it through the [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md) so validation and review happen.
+- **プロンプトにスキルを列挙する。** 「/architect、次に /arena、次に /interrogate を使って」と書くと、playbookがすでに決めているステップの順序を崩してしまいます。目的と制約を伝えてください。スキル名を挙げるのは、デフォルトを上書きするときだけにします。
+- **完了条件があいまい。** 「もっと良くして」では、`/loop` が確認できるものがありません。合否がはっきり出るコマンドか成果物を示してください。
+- **原因についての自分の仮説から入る。** エージェントは、あなたが指した場所を探します。まず問題を言い直してもらい、それから自分の勘を伝えてください。
+- **最初の設計をそのまま採用する。** 試行が1回だけだと、モデルが最初に思いついた形で固定されます。プロトタイプか `/architect` を求め、証拠をもとに選んでください。
+- **抽象的な計画を磨き続ける。** 裏づけとなるコードがない計画を敵対的にレビューすると、決して起こらないリスクが作り出されます。未解決の疑問はプロトタイプで片づけ、それから実際にできたものをレビューしてください。
+- **1つのworktreeで複数のエージェントを並列に動かす。** 互いの変更を上書きし、どのエージェントが何を変えたのか誰にも分からなくなります。クラウドエージェントとして動かすか、「試行ごとに専用のworktreeを使って」と伝えてください。
+- **ループを信頼できるようになる前にループさせる。** 自分の作業を検証できないループは、未確認の作業を速く増やすだけです。まず検証スキルが機能するようにしてください。
+- **精査していない数値を信頼する。** 温まったキャッシュや、実行されなかったコードパスのせいで、高速化したように見えることがあります。数値をどこかに出す前に `/benchmark-checklist` を実行してください。
+- **同じミスを手作業で正す。** チャットでの訂正が役立つのは、その1回の実行だけです。`/correct` はリポジトリを直すので、以後の実行で同じミスは繰り返されません。
+- **網羅のために `/arena` を使う。** `/arena` は、1つの設計またはコードの依頼を繰り返し実行し、ベースを選んで、ほかの案の最も良い部分を取り込みます。`/swarm` は、分割した部分や、宣言した競争の各枠を割り振り、1つのレポートに集約します。
+- **レビューコメントをすべて受け入れる。** ボットも人も、本物の問題とノイズを1つの一覧に混ぜて挙げてきます。`/interrogate` は、再実行で証明できた指摘だけを残し、除外したものとその理由を一覧にします。どちらの判断も、あなたが覆せます。
+- **`auto` をモデルのslugとして扱う。** `auto` と `inherit-parent` は、「モデルのフィールドを省略し、subagentに親チャットのモデルを引き継がせる」という意味です。役割については [セットアップ](./01-setup.md) で扱っています。
+- **ビルドが通ったことを根拠に成功を報告する。** ビルドが証明するのは、コンパイルできることだけです。実際のコマンド、フロー、保存された値、プロファイルのいずれかを求め、返信に証拠が示されることを期待してください。
+- **`SKILL.md` を自己流で書く。** 検証とレビューが行われるように、[Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md) を通してください。
 
-That's the guide. If you skipped ahead, go back to [setup](./01-setup.md) and run one real task. The habits stick from use, not from reading.
+ガイドはこれで終わりです。途中を飛ばしてきたなら、[セットアップ](./01-setup.md) に戻って、実際のタスクを1つ動かしてください。習慣は、読むことではなく使うことで身につきます。
 
-Back to the [guide index](./README.md).
+[ガイドの目次](./README.md) に戻る

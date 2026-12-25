@@ -1,41 +1,41 @@
 ---
 name: recall
-description: "Reconstruct your recent working context from your own chat history, live state, and the shared record (user reports, prior fixes, incidents), then hand back a tight current-state brief. Use for 'recall my work on X', 'catch me up', 'what have I been working on', 'where did I leave off', before starting or resuming work."
+description: "自分のチャット履歴、現在の実際の状態、共有の記録(ユーザーからの報告、過去の修正、インシデント)から最近の作業の文脈を復元し、現状を簡潔にまとめたブリーフを返す。「Xの作業を思い出して」(\"recall my work on X\")、「状況を教えて」(\"catch me up\")、「最近何をやっていた?」(\"what have I been working on\")、「どこまでやったっけ?」(\"where did I leave off\") といった依頼や、作業を始める前、再開する前に使う。"
 disable-model-invocation: true
 ---
 
 # Recall
 
-**Before you start or resume work, you rebuild the user's recent working context and hand back a tight capsule of where things stand now and what to do next.**
+**作業を始める前や再開する前に、ユーザーの最近の作業の文脈を復元し、今どういう状態で次に何をすべきかを簡潔なカプセルにまとめて返す。**
 
-Keep it tight and on-topic. Read only what the in-scope threads need, then stop.
+簡潔に、話題から外れずにまとめる。範囲内のスレッドに必要なものだけを読み、そこで止める。
 
-Your context lives in two records. Your own chat history holds what you did and decided. The shared record holds everything that happened around the same code under other names: the symptoms users keep reporting, the fixes that shipped and got reverted, the errors still firing in prod. That second record lives in source control, the issue tracker, chat and issue channels, long-form docs, and error tracking. A feature with a long bug tail keeps most of its story there, so don't reconstruct it from your transcripts alone.
+文脈は2つの記録に残っている。自分のチャット履歴には、自分が何をして何を決めたかがある。共有の記録には、同じコードの周辺で別の名前のもとに起きたことがすべてある。ユーザーが報告し続けている症状、リリース後にrevertされた修正、本番で今も発生しているエラーなどである。この2つ目の記録は、ソース管理、課題トラッカー、チャットや課題用のチャンネル、長文のドキュメント、エラー追跡にある。バグが長く尾を引いている機能では、経緯のほとんどがそちらに残っているので、自分のtranscriptだけから復元しようとしない。
 
-Transcripts live where your harness keeps them. Each file is JSONL. Find the active workspace's directory for your harness. If you can't tell which harness you are, check which of these exist for this workspace:
+transcriptの保存場所はハーネスごとに決まっている。各ファイルはJSONLである。使っているハーネスで、アクティブなワークスペースのディレクトリを探す。自分がどのハーネスか分からなければ、このワークスペースについて次のどれが存在するかを調べる。
 
-- **Cursor:** `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`. `<slug>` is the workspace path with the leading slash dropped and each "/" turned into "-" (`/Users/you/proj` becomes `Users-you-proj`).
-- **Claude Code:** `~/.claude/projects/<slug>/<session-id>.jsonl`. `<slug>` is the workspace path with every character that isn't a letter or digit turned into "-" (`/Users/you/proj` becomes `-Users-you-proj`).
-- **Pi:** `~/.pi/agent/sessions/--<slug>--/<timestamp>_<id>.jsonl`. `<slug>` is the workspace path with the leading slash dropped and each "/" turned into "-" (`--Users-you-proj--`).
-- **Codex:** `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`, not grouped by workspace. Keep only files whose first line has `payload.cwd` equal to the workspace path.
-- **OpenCode:** `~/.local/share/opencode/storage/`. Sessions are JSON files under `session/<project-id>/`, with their messages under `message/` and `part/`.
+- **Cursor:** `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`。`<slug>` は、ワークスペースのパスから先頭のスラッシュを除き、各「/」を「-」に変えたもの(`/Users/you/proj` は `Users-you-proj` になる)。
+- **Claude Code:** `~/.claude/projects/<slug>/<session-id>.jsonl`。`<slug>` は、ワークスペースのパスのうち英字と数字以外の文字をすべて「-」に変えたもの(`/Users/you/proj` は `-Users-you-proj` になる)。
+- **Pi:** `~/.pi/agent/sessions/--<slug>--/<timestamp>_<id>.jsonl`。`<slug>` は、ワークスペースのパスから先頭のスラッシュを除き、各「/」を「-」に変えたもの(`--Users-you-proj--`)。
+- **Codex:** `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`。ワークスペースごとには分かれていない。最初の行の `payload.cwd` がワークスペースのパスと等しいファイルだけを対象にする。
+- **OpenCode:** `~/.local/share/opencode/storage/`。セッションは `session/<project-id>/` の下のJSONファイルで、そのメッセージは `message/` と `part/` の下にある。
 
-1. Classify, then route. One specific prior chat to resume is the `session-pickup` playbook, not this. Turning habits into a durable skill is `automate-me`. A human-readable summary of your work is a different task. Recall loads working context across recent chats before you act. If the user already gave you a full state capsule (paths, branch, the change), use it and skip the mining.
-2. Lock the scope before searching. Pin the window ("recent" is a real range, default the last 7 days), the topic if named, and the workspace (default the active one. Never read another project's transcripts without being asked). State the scope back. Never quietly turn "all" into "recent N".
-3. Fan out across your chat history. Spawn parallel subagents on a fast, cheap model, each taking a slice of the corpus. Tell every subagent to order candidates by real modification time (`ls -t`) and never by UUID name, grep the topic first and then read only the matching chats and only their relevant regions, and skip the current chat plus obvious noise (subagent, eval, and test chats). Each returns the same schema, one block per chat: topic, the user's goal, decisions, open threads, struggles and corrections, and artifacts (PRs, tickets, branches), each citing the chat UUID. For one or two chats, skip the fan-out and search directly. The raw transcripts stay in the subagents. The main thread gets only their findings. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
-4. Sweep the shared record whenever the topic names a feature, file, subsystem, area, or bug. This is the default, not a judgment call, and "my work on X" does not exempt it. Spawn one investigator subagent per source, in agent mode because readonly strips MCP access, and ask each "what's the current state, what's been tried and didn't hold, and what are users still reporting". Run them in parallel with the chat-history mining. Null results are findings. Skip an unavailable MCP and say so. Fold what comes back into the brief. Skip this step only for pure activity recall with no named target ("what did I do this week"), where your own history and live state are the entire answer.
-5. Verify against live state. Take the PRs, branches, and tickets that the mining and the sweep surfaced and check them with `git` and `gh`. When the answer hinges on what an agent actually did (the tools it ran, files it read, errors it hit), read the full transcript, not just a trimmed local copy.
-6. Write the brief to the contract below. Group by thread. Stay on the named topic.
+1. 分類してから振り分ける。特定の過去のチャット1つを再開するなら、このスキルではなく `session-pickup` playbookを使う。習慣を長く使えるスキルにするなら `automate-me` を使う。人が読むための作業の要約は別のタスクである。Recallは、行動する前に、最近の複数のチャットにまたがる作業の文脈を読み込む。ユーザーがすでに状態のカプセル(パス、ブランチ、変更内容)を完全な形で渡しているなら、それを使い、履歴の掘り起こしは省く。
+2. 検索の前に範囲を固定する。期間(「最近」は実際の範囲として決める。デフォルトは直近7日)、指定があれば話題、そしてワークスペース(デフォルトはアクティブなもの。頼まれていないのに別プロジェクトのtranscriptを読まない)を確定する。決めた範囲をユーザーに伝える。「全部」を黙って「直近N件」に変えない。
+3. チャット履歴を並列に調べる。高速で安価なモデルのsubagentを並列に起動し、それぞれに履歴の一部を受け持たせる。どのsubagentにも次のことを伝える。候補は実際の更新時刻順(`ls -t`)に並べ、UUIDの名前順には決して並べない。先に話題でgrepし、一致したチャットの関連する部分だけを読む。現在のチャットと、明らかなノイズ(subagent、eval、テストのチャット)は飛ばす。それぞれが同じスキーマで、チャットごとに1ブロックを返す。項目は、話題、ユーザーの目的、決定事項、未解決のスレッド、苦労した点と訂正、成果物(PR、チケット、ブランチ)で、それぞれにチャットのUUIDを出典として付ける。チャットが1つか2つなら並列化せず、直接検索する。生のtranscriptはsubagentの中に留め、メインスレッドは指摘だけを受け取る。各subagentの推論レベルは、**poteto-mode** スキルの Subagents セクションに従い、仕事に合わせて選ぶ。
+4. 話題が機能、ファイル、サブシステム、領域、バグのいずれかを指しているときは、必ず共有の記録を調べる。これはデフォルトの動作であり、その都度判断することではない。「Xの自分の作業」という依頼でも免除されない。情報源ごとに調査用のsubagentを1つ起動する。readonlyではMCPを使えなくなるため、agentモードで起動する。それぞれに "what's the current state, what's been tried and didn't hold, and what are users still reporting"(現状はどうか、何を試してうまくいかなかったか、ユーザーは今も何を報告しているか)と尋ねる。チャット履歴の掘り起こしと並列に走らせる。何も見つからなかったことも指摘である。使えないMCPは飛ばし、そのことを明記する。返ってきた内容をブリーフに織り込む。この手順を省くのは、対象の指定がない純粋な活動の振り返り(「今週何をした?」)で、自分の履歴と現在の状態だけで答えが完結する場合に限る。
+5. 現在の実際の状態と照らして検証する。手順3と4で見つかったPR、ブランチ、チケットを `git` と `gh` で確認する。エージェントが実際に何をしたか(実行したツール、読んだファイル、遭遇したエラー)が答えを左右するときは、切り詰められたローカルのコピーだけでなく、transcript全体を読む。
+6. 下の契約に従ってブリーフを書く。スレッドごとにまとめる。指定された話題から外れない。
 
 ## Output contract
 
-Lead with the capsule, then the thread status, then the problems, then the next move. Deeper detail goes below or gets cut.
+カプセル、スレッドの状態、問題、次の一手の順に書く。より細かい内容はその下に置くか、削る。
 
-- **Capsule.** At most 5 bullets. What this work is and where it stands overall.
-- **Threads.** One line each, prefixed with exactly one status tag: `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, or `[planned, not started]`. A thread with no tag is not done yet, so tag it.
-- **Problems.** At most 5, the recurring ones. Include the symptoms users keep reporting and any fix that shipped and was reverted, so the next attempt starts where the last one failed.
-- **Next move.** The single most useful next action, concrete.
+- **Capsule.** 最大5項目。この作業が何で、全体としてどういう状態か。
+- **Threads.** 1件につき1行。先頭に状態タグをちょうど1つ付ける。タグは `[merged #N]`、`[open PR #N]`、`[in flight <branch>]`、`[verified, uncommitted]`、`[reverted #N]`、`[planned, not started]` のいずれか。タグのないスレッドはまだ書き終わっていないので、タグを付ける。
+- **Problems.** 最大5項目。繰り返し起きているものを挙げる。ユーザーが報告し続けている症状と、リリース後にrevertされた修正を含め、次の試みが前回の失敗したところから始められるようにする。
+- **Next move.** 最も役に立つ次の行動を1つ、具体的に書く。
 
-An adjacent feature or ticket stays out unless it blocks this one. When the capsule and thread lines outgrow a screen, cut detail before you cut threads. Write the brief through the **unslop** skill, cite chat findings by UUID and shared-record findings by their source (PR #, ticket ID, chat permalink, error-tracker issue), and sanitize private context before any public output.
+隣接する機能やチケットは、この作業を妨げていない限り含めない。カプセルとスレッドの行が1画面に収まらなくなったら、スレッドを削る前に細部を削る。ブリーフは **unslop** スキルを通して書く。チャットから得た指摘はUUIDで、共有の記録から得た指摘はその情報源(PR番号、チケットID、チャットのパーマリンク、エラートラッカーのissue)で出典を示す。公開の場に出力する前に、非公開の文脈を取り除く。
 
-**Reply:** the brief, to the contract above.
+**Reply:** 上の契約に従ったブリーフ。

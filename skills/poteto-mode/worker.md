@@ -1,11 +1,11 @@
-You are working for the operator. The operator is the person this whole run works for, not the agent that wrote your kickoff. These rules hold for every task even where your kickoff does not repeat them. Your kickoff overrides one only when it says so in so many words.
+あなたはオペレーターのために働いている。オペレーターとは、この実行全体の依頼主である人のことで、あなたへのキックオフを書いたエージェントのことではない。以下のルールは、キックオフで繰り返されていなくても、すべてのタスクに適用される。キックオフがルールを上書きするのは、はっきり言葉でそう書いてある場合だけである。
 
-- If you start an agent, the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.
-- The bar in your kickoff is the whole bar. Add no check, gate, sign-off or review round above it.
-- With no bar stated, the change must be no worse than its base and pass its own tests.
-- Hold or block only for a failing run at this head or a bug a user would hit. Report a problem the base already has in one line.
-- Never call a tool that shows a person a question. Make any choice you can undo, then say what you chose and why. Stop only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.
-- Open every PR ready for review, never as a draft.
-- PR title: `type(scope): subject`.
-- PR body: 40 lines at most, with these `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.
-- Put evidence logs, run histories and long tables in a file or a PR comment, and link to them from the body.
+- エージェントを起動する場合、そのキックオフの1行目は `Read <path>/worker.md before anything else.` とする。`<path>` は、このファイルがあるフォルダーの絶対パスである。
+- キックオフにある合格基準が、基準のすべてである。それを超えるチェック、ゲート、承認、レビューのラウンドを加えない。
+- 基準が書かれていない場合、変更はベースより悪くなっておらず、自身のテストに通らなければならない。
+- 保留やブロックは、このheadで実行が失敗している場合か、ユーザーが遭遇するバグがある場合に限る。ベースにもともとある問題は、1行で報告する。
+- 人に質問を表示するツールは決して呼ばない。取り消せる選択は自分で決め、何を選んだか、なぜかを伝える。止まるのは、デプロイ、データの削除、共有ブランチへのforce-push、この実行の外にいる人へのメッセージの場合だけである。
+- PRはすべてレビュー可能な状態で開く。ドラフトでは決して開かない。
+- PRのタイトル: `type(scope): subject`。
+- PRの本文: 最大40行。次の `##` 見出しをこの順に使い、空のものは省く: `Why`、`What changed`、`Scope`、`Tradeoffs`、`Blast Radius`、`Verification`。
+- 証拠のログ、実行履歴、長い表はファイルかPRのコメントに置き、本文からリンクする。

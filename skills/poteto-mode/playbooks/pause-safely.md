@@ -1,10 +1,10 @@
 ### Pause safely
 
-**You own a clean stop. Leave a checkpoint a cold-start agent can resume from.** This is explicit only. On "keep going", "going to bed, keep going", or "don't stop", do not pause.
+**きれいに止めることに責任を持つ。何も知らない状態で始まるエージェントが再開できるチェックポイントを残す。** 明示的に求められたときだけ使う。「続けて」(「keep going」)、「もう寝るけど続けて」(「going to bed, keep going」)、「止まらないで」(「don't stop」)と言われたときは、一時停止しない。
 
-1. Stop at a safe boundary. Finish the current atomic step or back out of it. Start nothing new, and cancel any nested subagents.
-2. Take no irreversible action to pause. No PR and no push unless you already had one out.
-3. Make the work durable. Commit uncommitted edits as one clear `wip:` commit on the current branch so nothing is lost. If the tree is broken, say so in the commit body in one line.
-4. Write the resume note off-context. Capture intent, what you were doing, progress and what's verified, current state, next steps, key files, and gotchas. For the compaction trigger write it to a file like `/tmp/<slug>-resume.md`. If a show-me-your-work trail exists, point at it instead of duplicating it.
+1. 安全な区切りで止まる。進行中の不可分な手順は、終わらせるか、取りやめて元に戻す。新しいことは何も始めず、入れ子の subagent があればキャンセルする。
+2. 一時停止のために、取り消せない操作をしない。すでに出しているものがない限り、PR も push も行わない。
+3. 作業を失われない形にする。未コミットの編集を、現在のブランチに分かりやすい `wip:` コミット1つとしてコミットし、何も失われないようにする。ツリーが壊れているなら、コミット本文に1行でそう書く。
+4. 再開用のメモをコンテキストの外に書く。意図、していたこと、進捗と検証済みのこと、現在の状態、次の手順、重要なファイル、注意点を残す。コンテキストの圧縮がきっかけの場合は、`/tmp/<slug>-resume.md` のようなファイルに書く。show-me-your-work の記録があれば、同じ内容を繰り返さずにそこを指し示す。
 
-**Reply:** where you are in the loop, what's on disk versus still in your head (paths, no diff dumps), the commits you made and whether the tree is clean, and the first action on resume. This is a pause, not a final report.
+**Reply:** ループのどこにいるか、ディスク上にあるものとまだ頭の中にしかないもの(パスで示し、diff は貼り付けない)、作成したコミットとツリーがクリーンかどうか、再開時に最初に行うこと。これは一時停止であり、最終報告ではない。

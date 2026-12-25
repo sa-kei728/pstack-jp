@@ -1,122 +1,123 @@
-# Run work while you sleep
+# 寝ている間に作業を進める
 
-This is the payoff for everything before it. An agent you can trust to verify its own work is an agent you can leave alone with a hard task. What makes that safe isn't hope. It's a checkable finish condition, an isolated worktree or cloud agent, and a decision log you audit in the morning.
+ここまでの積み重ねが、このページで実を結びます。自分の作業を検証できると信頼できるエージェントは、難しい作業を任せて放っておけるエージェントです。それを安全にするのは、期待ではありません。確認できる完了条件、隔離されたworktreeまたはクラウドエージェント、そして朝に監査する判断ログです。
 
-![She waves goodnight from the door while robots keep the factory running, one updating a DECISION LOG wall board under a BUILD LOOP ACTIVE sign.](./images/overnight.jpg)
+![彼女がドアのところでおやすみの手を振り、ロボットたちが工場を動かし続けている。1体は、BUILD LOOP ACTIVE の表示の下で、壁の DECISION LOG ボードを更新している。](./images/overnight.jpg)
 
-## Earn the trust before the loop
+## ループの前に信頼を築く
 
-A loop you don't trust just produces unchecked work faster, and the mess compounds with every iteration. Before you leave one running, check that it has earned it:
+信頼できないループは、未確認の作業をより速く生み出すだけで、混乱は繰り返すたびに積み重なります。ループを動かしたまま離れる前に、それだけの信頼に値するかを確かめてください。
 
-- You've done the task once by hand, or watched an agent do it, so you know what good looks like.
-- The agent has the tools and signals you'd use yourself: the verification skill, the profiler, the logs.
-- Every stage proves its work and can stop the line when the work misses the bar.
-- You've read a few transcripts and turned the repeated failures into tools, skills, or checks.
+- その作業を一度自分の手で行ったか、エージェントが行うのを見ていて、よい結果がどういうものかを知っている。
+- あなた自身が使うはずのツールと手がかりを、エージェントも持っている。検証スキル、プロファイラー、ログなどです。
+- どの段階も自分の作業を証明し、作業が基準に届かなければラインを止められる。
+- transcriptをいくつか読み、繰り返される失敗をツール、スキル、チェックに変えてある。
 
-Make the loop autonomous only after all four hold. Until then, run it while you watch.
+ループを自律的に動かすのは、4つすべてが満たされてからにしてください。それまでは、見ているところで動かします。
 
-## The overnight contract
+## 夜間作業の取り決め
 
-A good handoff has the goal, the finish condition, permissions, and an escape hatch. It doesn't need to be long:
+よい引き継ぎには、目標、完了条件、許可、そして逃げ道があります。長く書く必要はありません。
 
 ```text
-/poteto-mode im going to bed. migrate every caller to the new parser in a fresh worktree off <base>.
-done means zero old callers, all parser fixtures pass, old api deleted.
-keep a decision log. don't ask me before committing.
-/loop until done. if you're truly stuck after a few hours, stop and write up why.
+/poteto-mode もう寝る。<base> から切った新しいworktreeで、すべての呼び出し元を新しいパーサーに移行して。
+完了の条件は、古い呼び出し元がゼロ、パーサーのフィクスチャがすべて合格、古いAPIが削除済みであること。
+判断ログを付けて。コミットの前に私に確認しなくていい。
+完了まで /loop して。数時間たっても本当に行き詰まっていたら、止まって理由を書いて。
 ```
 
-Walk through what each line buys you:
+それぞれの行がどう役立つかを見ていきましょう。
 
-- "im going to bed" is a session override. The agent stops asking and keeps going.
-- "done means..." turns the goal into checks every iteration can run.
-- "fresh worktree off `<base>`" keeps the run from colliding with anything else you have open.
-- "don't ask me before committing" pre-answers the permission the agent would otherwise block on.
-- `/loop` is Cursor's built-in wake mechanism, not a pstack skill. The [Autonomous run playbook](../../skills/poteto-mode/playbooks/autonomous-run.md) uses it to re-check the finish condition on events or a heartbeat.
-- The escape hatch lets it stop at a genuine dead end and write up why, which beats eight hours of creative goal reinterpretation.
+- 「もう寝る」は、このセッションでの既定の動作を上書きします。エージェントは質問をやめ、作業を続けます。
+- 「完了の条件は……」は、目標を、繰り返しのたびに実行できるチェックに変えます。
+- 「`<base>` から切った新しいworktree」は、開いているほかの作業との衝突を防ぎます。
+- 「コミットの前に私に確認しなくていい」は、本来ならエージェントが止まって待つはずの許可を、先に与えておくものです。
+- `/loop` はCursorに組み込まれた再開の仕組みで、pstackのスキルではありません。[Autonomous run playbook](../../skills/poteto-mode/playbooks/autonomous-run.md) はこれを使い、イベントや定期的なハートビートのたびに完了条件を確認し直します。
+- 逃げ道があれば、本当の行き止まりで止まり、理由を書き残せます。8時間かけて目標を独創的に解釈し直されるより、ずっとましです。
 
-Because you'll review this work after stepping away, `/poteto-mode` routes it through [`/figure-it-out`](../../skills/figure-it-out/SKILL.md), which designs the run's phases before any code and wires in the decision log.
+離席した後でレビューする作業なので、`/poteto-mode` はこれを [`/figure-it-out`](../../skills/figure-it-out/SKILL.md) に回します。このスキルは、コードを書く前に作業の段階を設計し、判断ログを組み込みます。
 
-To stop a run on purpose, tell the agent to pause, or that you're about to go offline or restart Cursor. The [Pause safely playbook](../../skills/poteto-mode/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. A fresh chat picks the work up from that note through the Session pickup playbook. Saying "keep going" never triggers a pause.
+意図して作業を止めたいときは、一時停止するよう伝えるか、これからオフラインになる、またはCursorを再起動すると伝えてください。[Pause safely playbook](../../skills/poteto-mode/playbooks/pause-safely.md) が、現在の手順を終わらせるか取り消し、作業途中のチェックポイントをコミットし、再開用のメモを書きます。新しいチャットは、Session pickup playbookを通じて、そのメモから作業を引き継ぎます。「続けて」と言っても、一時停止になることは決してありません。
 
-## What the loop does all night
+## ループが一晩中していること
 
 ```mermaid
 flowchart TD
-    A[Check the finish condition] --> B[Make the smallest justified change]
-    B --> C[Verify against the real artifact]
-    C --> D{Progress?}
-    D -->|Yes| E[Commit]
-    D -->|No| F[Discard]
-    E --> G[Log one decision row]
+    A[完了条件を確認する] --> B[根拠のある最小の変更を加える]
+    B --> C[実際の成果物で検証する]
+    C --> D{前進した?}
+    D -->|はい| E[コミットする]
+    D -->|いいえ| F[破棄する]
+    E --> G[決定を1行記録する]
     F --> G
     G --> A
 ```
 
-One change, one check, one log row, every iteration. Changes that didn't help get discarded, not left to ride. A plateau means pivot, not stop, and the finish condition never quietly relaxes to declare victory.
+繰り返しごとに、変更を1つ、チェックを1つ、ログを1行。役に立たなかった変更は、そのまま残さず破棄します。頭打ちになったら、止まるのではなく方針を変えます。そして、勝利を宣言するために完了条件がこっそり緩められることは、決してありません。
 
-## The morning audit
+## 朝の監査
 
-[`/show-me-your-work`](../../skills/show-me-your-work/SKILL.md) is what makes the run reviewable. Each row records the time, phase, decision, reason, an evidence pointer, and the result, in a TSV at `decisions.tsv` (or `.audit/<task-slug>.tsv` when several runs share a directory). It stays local by default. Commit it when the work is ambitious enough that a reviewer needs the trail to trust the result.
+作業をレビューできるものにするのが、[`/show-me-your-work`](../../skills/show-me-your-work/SKILL.md) です。各行には、時刻、段階、決定、理由、証拠への参照、結果が記録されます。形式はTSVで、`decisions.tsv`(複数の作業が同じディレクトリを共有するときは `.audit/<task-slug>.tsv`)に置かれます。既定ではローカルに留まります。結果を信頼するためにレビュアーが経緯を必要とするほど大がかりな作業なら、コミットしてください。
 
-When you're back, ask for the run in review form:
-
-```text
-/show-me-your-work catch me up on what you did last night
-```
-
-Before the skill hands back its summary, it spawns a reviewer on a different model family to read the trail and the transcript, and the reply ends with an Attention section listing what deserves your scrutiny. Read that section first, then the log rows it points at. You're auditing decisions, not re-reading the whole night.
-
-For a quick status instead of an audit, run [`/ketchup`](../../skills/ketchup/SKILL.md) in the chat that ran the work. It reads only, and tells you in plain words what changed since your last message, with the screenshots and small diagrams the work produced. Then it lists each call waiting on you, such as a merge, an approval, or a choice between options, with its pick, the evidence, and the risk, so you can decide from the reply alone.
-
-## When the night holds a queue, not a task
-
-The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program. Two playbooks and one skill scale the same trust up.
-
-[Autopilot-full](../../skills/poteto-mode/playbooks/autopilot-full.md) runs a queue of independent PRs to merged. Each PR gets one owner agent that carries it from build through merge, and no owner merges on its own verdict. A swarm of fresh verifiers checks the owner's code-ready head. A later rebase or minor fix gets one fresh verifier, and only new behavior or a large new diff calls the full swarm again. Only a clean verdict on the patch that merges authorizes the merge:
+戻ってきたら、レビューしやすい形で作業の報告を求めます。
 
 ```text
-/poteto-mode full autopilot on this queue. each item is independent. i want them merged by morning.
+/show-me-your-work 昨夜やったことを教えて
 ```
 
-[Autopilot-stack](../../skills/poteto-mode/playbooks/autopilot-stack.md) is Autopilot-full without the merge. You wake up to verified PRs, each with its verdict, and you review and land them yourself. A PR stacks only on a PR it builds on. Pick it over Autopilot-full when you want your own eyes on the work before anything merges:
+スキルは要約を返す前に、別のモデルファミリーのレビュアーを起動して、記録とtranscriptを読ませます。返答の最後にはAttentionセクションがあり、あなたがよく確かめるべきことが並びます。まずそのセクションを読み、次に、そこで示されたログの行を読んでください。あなたがするのは決定の監査であり、一晩分をすべて読み返すことではありません。
+
+監査ではなく手短に状況を知りたいときは、作業を行ったチャットで [`/ketchup`](../../skills/ketchup/SKILL.md) を実行します。読み取りだけを行い、あなたの最後のメッセージ以降に何が変わったかを、作業で生まれたスクリーンショットや小さな図とともに、平易な言葉で伝えます。続いて、マージ、承認、選択肢からの選択など、あなたの判断を待っているものを1つずつ、推奨案、証拠、リスクとともに挙げるので、返答だけを見て決められます。
+
+## 一晩に抱えるのが1つの作業ではなくキューのとき
+
+上の取り決めは、1つの作業を1つの完了条件まで進めるものです。独立した変更のキューや、プログラム全体の作業のように、もっと多くを抱える夜もあります。同じ信頼をそこまで広げるのが、2つのplaybookと1つのスキルです。
+
+[Autopilot-full](../../skills/poteto-mode/playbooks/autopilot-full.md) は、独立したPRのキューをマージまで進めます。各PRには、実装からマージまでを受け持つ担当エージェントが1つ付きます。どの担当も、自分の判定だけでマージすることはありません。担当がコードを仕上げた時点のheadを、新しい検証役のswarmがチェックします。その後のrebaseや小さな修正には新しい検証役が1つだけ付き、新しい動作や大きな新しいdiffがあるときだけ、もう一度swarm全体を呼びます。マージを許可するのは、実際にマージされるパッチに対する問題なしの判定だけです。
 
 ```text
-/poteto-mode autopilot these five changes, but don't merge. i'll land them in the morning.
+/poteto-mode このキューを完全なautopilotで進めて。各項目は独立している。朝までにマージしておいてほしい。
 ```
 
-A whole program, such as a migration across many packages, has no playbook of its own. `/poteto-mode` routes large or cross-cutting work to [`/figure-it-out`](../../skills/figure-it-out/SKILL.md), which designs one rigorous run for it:
+[Autopilot-stack](../../skills/poteto-mode/playbooks/autopilot-stack.md) は、Autopilot-fullからマージを除いたものです。目が覚めると、判定の付いた検証済みのPRが並んでいて、レビューと取り込みは自分で行います。PRをスタックするのは、そのPRが土台にしているPRの上だけです。マージの前に自分の目で確かめたいときは、Autopilot-fullではなくこちらを選びます。
 
 ```text
-/poteto-mode migrate every package to the new store. own it until each one is converted and merged. i'll check in twice a day.
+/poteto-mode この5つの変更をautopilotで進めて。ただしマージはしないで。朝に自分で取り込む。
 ```
 
-## Run many projects in parallel
-
-A [Cursor Project](https://cursor.com/blog/projects) gives one coordinator agent a persistent thread. The coordinator doesn't write code. It directs subagents, which run in the cloud by default, so the work continues when your laptop is closed. Start your prompts to the coordinator with `/poteto-mode`, and the subagents it spawns follow the playbooks. Each agent it starts reads [`worker.md`](../../skills/poteto-mode/worker.md) first, so workers hold to the kickoff's bar, decide reversible calls instead of asking you, and open PRs ready for review.
-
-A few habits help:
-
-- Give each body of work its own Project, such as a feature, a migration, a perf push, or a tech-debt cleanup. Several can run side by side.
-- Drag related chats into the Project, finished ones included. They become context for every agent in it.
-- Give each PR a verification swarm before it merges, and let Autopilot-stack or Autopilot-full carry the queue.
-- Ask the coordinator for a plan backed by data, and have it answer open questions with prototypes before it asks you.
-
-One prompt can carry a whole Project, from research through execution:
+多数のパッケージにまたがる移行のような、プログラム全体の作業には、専用のplaybookがありません。`/poteto-mode` は、大規模な作業や横断的な作業を [`/figure-it-out`](../../skills/figure-it-out/SKILL.md) に回し、このスキルがそのための厳密な進め方を1つ設計します。
 
 ```text
-/poteto-mode refactor this repo so its architecture is more agent friendly. use /correct and /architect on past commits and review comments to find the mistakes agents make most here. use /recall for context from past chats. answer open questions with prototypes instead of asking me. come back with a plan backed by real data. once i approve it, run it with autopilot-stack or autopilot-full, and ask me which.
+/poteto-mode すべてのパッケージを新しいストアに移行して。1つ残らず変換してマージするまで責任を持って進めて。1日に2回、様子を見に来る。
 ```
 
-## Let loops start themselves
+<a id="run-many-projects-in-parallel"></a>
+## 多数のプロジェクトを並列に進める
 
-Every loop above still waits for you to start it. A scheduled or event-driven automation removes that step. Software maintenance splits into stages that suit this well: triage a report, reproduce it, fix it, verify the fix. Two rules keep such a line trustworthy:
+[CursorのProject](https://cursor.com/blog/projects) は、1つのコーディネーターエージェントに、継続するスレッドを与えます。コーディネーターはコードを書きません。subagentに指示を出します。subagentは既定でクラウドで動くので、ノートPCを閉じても作業は続きます。コーディネーターへのプロンプトを `/poteto-mode` で始めると、コーディネーターが起動するsubagentもplaybookに従います。起動されたエージェントはそれぞれ最初に [`worker.md`](../../skills/poteto-mode/worker.md) を読みます。そのためワーカーは、開始時に示された基準を守り、取り消せる判断はあなたに尋ねずに自分で決め、PRをレビュー可能な状態で開きます。
 
-- Every stage can stop the line. Triage can decide the report is expected behavior, repro can fail to reproduce it, and the fixer can judge the change too risky. Each of those outcomes is useful, because it keeps bad work from reaching the next stage, where it costs more to undo.
-- Every stage hands over evidence. Repro attaches screenshots and video of the broken state, and the fix attaches before-and-after proof. A human can then check that the agent fixed the right thing before reading a line of code.
+次のような習慣が役立ちます。
 
-pstack ships this as a dormant [automation pack](../../automations/benny/README.md) for Slack issue reports. One automation triages each report. The other reproduces confirmed bugs and may prepare a small draft fix. Point an agent at its [`FOR_AGENTS.md`](../../automations/benny/FOR_AGENTS.md) and name the target repository to set it up.
+- 機能追加、移行、性能改善、技術的負債の整理など、まとまった作業ごとに専用のProjectを用意します。複数を並行して動かせます。
+- 関連するチャットを、終わったものも含めてProjectにドラッグします。Project内のすべてのエージェントの文脈になります。
+- 各PRには、マージの前に検証のswarmを付け、キューはAutopilot-stackかAutopilot-fullに任せます。
+- コーディネーターにはデータに裏付けられた計画を求め、未解決の疑問は、あなたに尋ねる前にプロトタイプで答えを出させます。
 
-**Pitfall:** a duration is not a finish condition. "work on this for 4 hours" gives the agent nothing to check, and you'll wake up to four hours of motion instead of a result. Give `/loop` a predicate that can pass or fail.
+1つのプロンプトで、調査から実行まで、Project全体を進めることもできます。
 
-Next: [Steer with principle names](./08-principles.md).
+```text
+/poteto-mode このリポジトリをリファクタリングして、アーキテクチャをもっとエージェントが扱いやすいものにして。過去のコミットとレビューコメントに /correct と /architect を使い、ここでエージェントが最もよくする間違いを見つけて。過去のチャットの文脈には /recall を使って。未解決の疑問は、私に聞かずにプロトタイプで答えを出して。実際のデータに裏付けられた計画を持ってきて。私が承認したら autopilot-stack か autopilot-full で実行して。どちらにするかは私に聞いて。
+```
+
+## ループが自分で始まるようにする
+
+ここまでのループはどれも、あなたが始めるのを待っています。定期実行やイベント駆動のautomationを使えば、その手間がなくなります。ソフトウェアの保守は、これに向いた段階に分けられます。報告をトリアージし、再現し、修正し、修正を検証する、という流れです。こうしたラインを信頼できるものに保つルールは、2つあります。
+
+- どの段階もラインを止められること。トリアージは、報告された内容が想定どおりの動作だと判断するかもしれません。再現の段階では再現できないかもしれず、修正担当は変更のリスクが高すぎると判断するかもしれません。どの結果にも価値があります。悪い作業が、取り消すコストのより高い次の段階へ進むのを防ぐからです。
+- どの段階も証拠を引き渡すこと。再現の段階は壊れた状態のスクリーンショットと動画を添え、修正の段階は前後を比べた証明を添えます。そうすれば人は、コードを1行も読まないうちに、エージェントが正しいものを直したかを確かめられます。
+
+pstackはこれを、Slackでの問題報告を対象とする、初期状態では停止している [automationパック](../../automations/benny/README.md) として同梱しています。1つのautomationが各報告をトリアージします。もう1つが確認済みのバグを再現し、小さな修正のドラフトを用意することもあります。設定するには、エージェントに [`FOR_AGENTS.md`](../../automations/benny/FOR_AGENTS.md) を読ませ、対象のリポジトリを指定してください。
+
+**落とし穴:** 時間の長さは完了条件ではありません。「これに4時間取り組んで」では、エージェントが確認できるものが何もなく、目が覚めたときにあるのは、結果ではなく4時間分の動きだけです。`/loop` には、合否がはっきり決まる条件を渡してください。
+
+次のページ: [原則名で方向を修正する](./08-principles.md)

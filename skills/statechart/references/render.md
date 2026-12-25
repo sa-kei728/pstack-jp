@@ -1,16 +1,16 @@
 # Render a chart
 
-Install the npm package `pele@1.9.0` once outside the repo. Use Pele to render each `.mmd` file you show, and write each SVG beside its `.mmd` file with the same base name. Give each SVG to the operator. See the [Pele API](https://pele.run/api). Pass `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }` to `render`, because Pele's defaults are too small for a 500-state chart. When Pele throws a `PeleError`, show the operator the Mermaid text and the error.
+npm パッケージ `pele@1.9.0` を、リポジトリの外に一度だけインストールする。見せる `.mmd` ファイルをそれぞれ Pele で描画し、各 SVG を元の `.mmd` ファイルと同じ場所に、同じベース名で書き出す。各 SVG をオペレーターに渡す。[Pele API](https://pele.run/api) を参照。Pele の既定値は500状態の図には小さすぎるので、`render` に `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }` を渡す。Pele が `PeleError` を投げたときは、Mermaid のテキストとエラーをオペレーターに見せる。
 
 ## Colors
 
-Pele ignores Mermaid `theme` and `themeVariables`. Set `--pele-*` CSS variables on `.pele`, as listed in the [Pele theming reference](https://pele.run/theming).
+Pele は Mermaid の `theme` と `themeVariables` を無視する。[Pele のテーマ設定リファレンス](https://pele.run/theming)にある `--pele-*` の CSS 変数を、`.pele` に設定する。
 
-For TLA+ `stateDiagram-v2` charts, each state gets its group color class, such as `class sN teal`. Bad states get `breaks` or `mayBreak`, shortest bug paths get `bugPath`, and states repeated forever by a `PROPERTY` counterexample get `repeats`. Only `breaks` and `mayBreak` have `classDef` lines in the `.mmd` file.
+TLA+ の `stateDiagram-v2` の図では、各状態に `class sN teal` のようなグループの色クラスが付く。問題のある状態には `breaks` か `mayBreak`、バグに至る最短経路には `bugPath`、`PROPERTY` の反例で永久に繰り返される状態には `repeats` が付く。`.mmd` ファイルに `classDef` の行があるのは、`breaks` と `mayBreak` だけである。
 
-For Lean 4 `flowchart TD` charts, `lemmas.mmd` and `proof.mmd` emit `classDef` and `class` lines for `target`, `goalRoot`, `subRoot`, `termRoot`, `closed`, `sorry`, `error`, `open`, `axiom`, `native`, `restsOn`, `doubtPath`, `folded`, `stub`, and `note`. Flowchart nodes render as `rect`, `polygon`, or `circle`, so the CSS rules below match all three.
+Lean 4 の `flowchart TD` の図では、`lemmas.mmd` と `proof.mmd` が、`target`、`goalRoot`、`subRoot`、`termRoot`、`closed`、`sorry`、`error`、`open`、`axiom`、`native`、`restsOn`、`doubtPath`、`folded`、`stub`、`note` の `classDef` と `class` の行を出力する。フローチャートのノードは `rect`、`polygon`、`circle` のいずれかとして描画されるので、下の CSS ルールは3つすべてに一致するようにしてある。
 
-Pele writes `classDef` colors as inline `style` attributes, which take precedence over normal CSS rules. The mark rules below use `!important` so dark mode overrides those inline colors, and come after group colors so marks show over them. Put this `<style>` block first inside the root `<svg>` element so the SVG is valid XML and follows the viewer's light or dark theme.
+Pele は `classDef` の色をインラインの `style` 属性として書き出し、これは通常の CSS ルールより優先される。下のマーク用のルールは、ダークモードでこのインラインの色を上書きできるように `!important` を使い、グループの色の上にマークが表示されるようにグループの色より後に置いてある。SVG が正しい XML になり、閲覧者のライトテーマまたはダークテーマに従うように、この `<style>` ブロックをルートの `<svg>` 要素の中の先頭に置く。
 
 ```css
 .pele {

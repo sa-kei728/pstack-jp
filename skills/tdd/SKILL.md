@@ -1,42 +1,42 @@
 ---
 name: tdd
-description: "Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test target. Skip when the test path is unclear, expensive, integration-heavy, or not requested."
+description: "ユーザーが「TDDで」(\"TDD\")、「失敗するテストを書いて」(\"a failing test\")、「回帰テストを書いて」(\"a regression test\") と明示的に求めたとき、または、バグに対して手軽にローカルで動かせるテスト対象がはっきりしているときにだけ使う。テストの手段が不明確、高コスト、結合テスト中心、または求められていないときは使わない。"
 disable-model-invocation: true
 ---
 
 # TDD Bug Fix
 
-When fixing a bug with a clear, cheap test path, make the broken behavior executable before changing production code. The goal is a focused regression test that fails before the fix and passes after it.
+テストの手段が明確で手軽なバグを直すときは、本番コードを変更する前に、壊れた挙動を実行して確かめられる形にする。目標は、修正前に失敗し、修正後に成功する、的を絞った回帰テストである。
 
-Do not force a test when it would be impractical. If the available test would require broad harness setup, brittle mocks, slow end-to-end infrastructure, production-only state, vague reproduction steps, or large unrelated fixture churn, skip adding a new test and use the closest useful verification instead.
+現実的でないときに、無理にテストを書かない。使えるテストに、大がかりなハーネスの準備、壊れやすいモック、遅いエンドツーエンドの基盤、本番にしかない状態、あいまいな再現手順、無関係なフィクスチャの大量の変更が必要になるなら、新しいテストの追加は見送り、代わりに最も近い有用な検証を使う。
 
 ## Workflow
 
-1. **Understand the bug.** Identify the intended behavior, current behavior, affected path, and smallest observable reproduction.
-2. **Choose the narrowest executable check.** Prefer the closest unit, component, integration, or regression test already used for that codepath. If no practical test path is obvious, do not create one from scratch just to satisfy the workflow.
-3. **Write the failing test first.** Add the smallest focused test that would have caught the bug. The test should encode intended behavior, not mirror the current implementation.
-4. **Run the new test before fixing.** Confirm it fails for the intended reason. If it passes or fails for an unrelated reason, correct the test or reproduction before editing the implementation.
-5. **Fix the bug.** Make the smallest production change that satisfies the intended behavior while preserving nearby contracts.
-6. **Rerun the regression test.** Confirm the test now passes.
+1. **バグを理解する。** 意図された挙動、現在の挙動、影響を受ける経路、観察できる最小の再現手順を特定する。
+2. **実行できる最も狭いチェックを選ぶ。** そのコードパスですでに使われている、最も近い単体テスト、コンポーネントテスト、結合テスト、回帰テストを優先する。現実的なテストの手段がはっきりしないなら、このワークフローを満たすためだけにゼロから作らない。
+3. **失敗するテストを先に書く。** そのバグを捕まえられたはずの、的を絞った最小のテストを追加する。テストには、現在の実装をなぞるのではなく、意図された挙動を書き表す。
+4. **修正する前に新しいテストを実行する。** 意図した理由で失敗することを確かめる。成功した場合や、無関係な理由で失敗した場合は、実装を編集する前にテストまたは再現手順を直す。
+5. **バグを直す。** 周辺の契約を保ちながら、意図された挙動を満たす最小の変更を本番コードに加える。
+6. **回帰テストを再実行する。** 今度はテストが成功することを確かめる。
 
 ## If a Failing Test Is Impractical
 
-Use the closest executable regression check instead: a targeted script, manual reproduction command, browser automation, snapshot comparison, log assertion, or focused integration check.
+代わりに、実行できる最も近い回帰チェックを使う。対象を絞ったスクリプト、手動の再現コマンド、ブラウザの自動操作、スナップショットの比較、ログのアサーション、的を絞った結合チェックなどである。
 
-Prefer no new test over a bad test. A bad test is one that mostly tests mocks, encodes current implementation details, depends on timing or unrelated global state, needs expensive infrastructure for a small fix, or would be deleted immediately after proving the fix.
+悪いテストを書くくらいなら、新しいテストは書かない。悪いテストとは、主にモックをテストしている、現在の実装の詳細を書き写している、タイミングや無関係なグローバル状態に依存している、小さな修正のために高コストな基盤を必要とする、修正を証明したらすぐに削除されるようなテストのことである。
 
 ## Guardrails
 
-- Do not change tests merely to match a wrong implementation.
-- Do not weaken existing assertions unless the expected behavior has genuinely changed and the reason is clear.
-- Keep the regression test focused on the bug. Avoid broad fixture churn or unrelated coverage expansion.
-- If the bug is flaky, make the test deterministic where possible and document the signal being locked down.
-- If the bug exposes a broader class of failures, first land the focused regression path, then consider additional sibling coverage.
+- 誤った実装に合わせるためだけにテストを変更しない。
+- 期待される挙動が本当に変わり、その理由が明確な場合を除き、既存のアサーションを弱めない。
+- 回帰テストは、そのバグに的を絞る。フィクスチャの広範な変更や、無関係なカバレッジの拡大は避ける。
+- バグが不安定にしか再現しないなら、可能な範囲でテストを決定的にし、固定しようとしているシグナルを文書に残す。
+- バグがより広い種類の失敗を明らかにしたなら、まず的を絞った回帰テストの経路を入れ、それから類似箇所のカバレッジの追加を検討する。
 
 ## Final Response
 
-Report the evidence, not just the outcome:
+結果だけでなく、証拠を報告する。
 
-- Name the failing-before test or executable check and the failure it produced.
-- Name the passing-after test run and any nearby validation performed.
-- If failing-before evidence could not be demonstrated, state why and describe the closest regression check used instead.
+- 修正前に失敗したテストまたは実行可能なチェックの名前と、そこで出た失敗を示す。
+- 修正後に成功したテストの実行と、あわせて行った周辺の検証を示す。
+- 修正前に失敗する証拠を示せなかった場合は、その理由を述べ、代わりに使った最も近い回帰チェックを説明する。

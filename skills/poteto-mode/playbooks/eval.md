@@ -1,25 +1,25 @@
 ### Eval
 
-**You own the experiment design. Plan, blind, run, synthesize.** Scale the design to the change: skip full evals for mechanical fixes, and use only the controls that can change the merge decision.
+**実験の設計はあなたが責任を持つ。計画し、ブラインド化し、実行し、統合する。** 設計の規模は変更に合わせる。機械的な修正では本格的なevalを省き、マージの判断を変えうる対照だけを使う。
 
-**Non-negotiables for blinding:**
+**ブラインド化で譲れないこと:**
 
-- No `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate`, or `arena` in any directory, file, or prompt the candidate sees.
-- The candidate prompt looks like an organic user request. State the goal, not the meta.
-- No chain-eliciting cues. Don't ask the candidate to list which skills, principles, or files they applied. Ask for design notes generally and grade chain-following from code shape, not self-report.
-- Sanitize directory and slug names. Use project-shaped names a user might pick.
-- Don't tell the candidate other candidates exist.
-- The judge can know it's judging but sees outputs by sanitized label only, never by model name.
-- Comparing two variants: one judge scores both sets in a single pass on one scale, blind to which set each output came from. For pairwise judging, swap A/B order across two passes (count order flips as ties) to cancel position bias, and check whether winners are simply longer (verbosity bias).
+- 候補の目に触れるディレクトリ、ファイル、プロンプトのどこにも、`eval`、`test`、`judge`、`experiment`、`rubric`、`score`、`compare`、`benchmark`、`candidate`、`arena` を入れない。
+- 候補へのプロンプトは、ユーザーの自然な依頼に見えるようにする。伝えるのは目標であり、実験の事情ではない。
+- 連鎖を誘導する手がかりを与えない。適用したスキル、原則、ファイルを列挙するよう候補に求めない。設計メモを一般的な形で求め、連鎖に従ったかどうかは自己申告ではなくコードの形から採点する。
+- ディレクトリ名とslugを無害なものにする。ユーザーが選びそうな、プロジェクトらしい名前を使う。
+- ほかの候補がいることを候補に伝えない。
+- 判定役は、自分が判定していることを知っていてよい。ただし出力は無害化したラベルだけで見せ、モデル名では決して見せない。
+- 2つのバリアントを比べるときは、1人の判定役が両方のセットを1回の通しで、同じ尺度で採点する。各出力がどちらのセットのものかは伏せる。ペアで判定する場合は、位置バイアスを打ち消すために2回の通しでA/Bの順序を入れ替え(順序で結果が反転したら引き分けと数える)、勝者が単に長いだけではないか(冗長さのバイアス)を確認する。
 
-**Steps:**
+**手順:**
 
-1. **Frame and preregister.** Freeze the variants, tasks, grading checks, exclusion rule, and promote threshold before running. Pair the variant against an unmodified control arm on identical `(task, model)` cells. Add a negative-control task when the edit could over-trigger or bloat unrelated work. For multi-part edits, run an ablation (minimal subset or leave-one-out) so dead clauses do not ride along. Define deterministic behavioral checks first; write a 3-6 criterion rubric only for subjective dimensions a judge must score, and hold both back from candidates.
-2. **Set up sanitized environments.** Per-candidate working dir with the variant in place. Plant any context an organic task would have: a project skeleton, the skills the candidate would naturally read.
-3. **Author organic prompts.** Use what a user would type. No leakage of what's being measured. Pilot baseline once to rule out ceiling or floor effects before scaling up.
-4. **Spawn N parallel candidates** on different models per the **arena** skill's Phase B. Each works in its own sanitized dir with the same prompt per `(task, model)` cell. Run `k >= 2` independent trials per cell when stochastic variance could flip the verdict (report spread or `pass^k`, and call gaps inside noise inconclusive). Pick each subagent's reasoning level for the job, per the Subagents section. An agent that only dispatches, polls, or packs results runs on `claude-opus-5-5-medium-fast`.
-5. **Grade deterministically first, then spawn one blinded judge** from a vendor other than yours, per the **arena** skill's Phase C (skip the judge when deterministic checks decide the outcome). Judge sees outputs by sanitized label and the subjective rubric only. Never a model name.
-6. **Verify manipulation adherence and zero contamination from transcripts, not self-report.** Read each candidate's local transcript in the active workspace's session directory (in Cursor, the `agent-transcripts/` directory the system prompt names. Other harnesses: see **Harness** in SKILL.md). Do not glob across every project's directory. That crosses workspace boundaries and reads private chats from unrelated projects. Confirm treatment opened the variant and control never read sibling variants, git history, or other runs. Grade chain-following from the files really read plus output shape, never self-report. When dropouts or non-adherence occur, report intention-to-treat totals over all assigned runs before any per-protocol slice.
-7. **Read every candidate output yourself** end to end. Compare to the judge's verdict. Disagreement means a model is biased or the rubric is ambiguous. When output quality is human-read prose or judgment, include blinded baseline-vs-variant pairs so the operator can judge quality directly. Synthesize.
+1. **枠組みを決めて事前登録する。** 実行前に、バリアント、タスク、採点チェック、除外ルール、採用のしきい値を固定する。同一の `(task, model)` セルで、バリアントを変更なしの対照群と対にする。編集が過剰に発動したり、無関係な作業を膨らませたりする可能性があるなら、陰性対照のタスクを加える。複数の部分からなる編集ではアブレーション(最小の部分集合、または1つずつ除く方法)を行い、効いていない条項が紛れて残らないようにする。まず決定的な振る舞いチェックを定義する。3〜6項目のルーブリックは、判定役が採点するしかない主観的な側面に限って書く。どちらも候補には見せない。
+2. **無害化した環境を用意する。** 候補ごとに、バリアントを配置した作業ディレクトリを用意する。自然なタスクならあるはずのコンテキスト(プロジェクトの骨組み、候補が自然に読むスキル)を置いておく。
+3. **自然なプロンプトを書く。** ユーザーが実際に打ち込みそうな文にする。何を測っているかを漏らさない。規模を広げる前にベースラインを1回試行し、天井効果や床効果がないことを確かめる。
+4. **N個の候補を並列で起動する。** **arena** スキルの Phase B に従い、異なるモデルを使う。それぞれが無害化した専用ディレクトリで作業し、`(task, model)` セルごとに同じプロンプトを使う。確率的なばらつきで判定が覆りうる場合は、セルごとに `k >= 2` 回の独立した試行を行う(ばらつきまたは `pass^k` を報告し、ノイズの範囲内の差は inconclusive とする)。各 subagent の推論レベルは、Subagents セクションに従って仕事に合わせて選ぶ。起動、ポーリング、結果のとりまとめだけを行うエージェントは `claude-opus-5-5-medium-fast` で動かす。
+5. **まず決定的に採点し、そのあとブラインド化した判定役を1人起動する。** **arena** スキルの Phase C に従い、あなたとは別のベンダーのモデルを使う(決定的なチェックで結果が決まるなら判定役は省く)。判定役に見せるのは、無害化したラベルの付いた出力と、主観的なルーブリックだけにする。モデル名は決して見せない。
+6. **操作の遵守と汚染ゼロを、自己申告ではなく transcript で検証する。** 各候補のローカルの transcript を、アクティブなワークスペースのセッションディレクトリで読む(Cursor では、システムプロンプトが示す `agent-transcripts/` ディレクトリ。ほかのハーネスについては SKILL.md の **Harness** を参照)。全プロジェクトのディレクトリをまたいで glob しない。ワークスペースの境界を越え、無関係なプロジェクトの非公開チャットを読むことになる。処置群がバリアントを開いたこと、対照群が別のバリアント、git の履歴、ほかの実行を一度も読んでいないことを確認する。連鎖に従ったかどうかは、実際に読まれたファイルと出力の形から採点し、自己申告では決して採点しない。脱落や不遵守が起きたときは、per-protocol の切り口を示す前に、割り当てた全実行を対象とする intention-to-treat の合計を報告する。
+7. **すべての候補の出力を自分で読む。** 最初から最後まで読み、判定役の判定と比べる。食い違いは、モデルに偏りがあるか、ルーブリックが曖昧であることを意味する。出力の品質が人の読む文章や判断である場合は、オペレーターが品質を直接判断できるように、ブラインド化したベースラインとバリアントのペアを含める。最後に統合する。
 
-**Reply:** variant under test, checks and rubric, per-candidate notes, judge's verdict (if run), blinded pairs (when prose or judgment matters), your synthesis, and a recommendation for whether to promote, trim, or reject the variant.
+**Reply:** テストしたバリアント、チェックとルーブリック、候補ごとのメモ、判定役の判定(実行した場合)、ブラインド化したペア(文章や判断が重要な場合)、あなたの統合結果、バリアントを採用するか、削るか、却下するかの推奨。

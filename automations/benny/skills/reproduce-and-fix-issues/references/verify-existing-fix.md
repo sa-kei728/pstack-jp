@@ -1,93 +1,93 @@
 # Verify an existing fix
 
-Use this mode when an open pull request or merged commit plausibly fixes the report.
+オープンなPRまたはマージ済みのコミットが、報告された問題を修正していそうなときに、このモードを使う。
 
-The existing artifact owns the fix. Verify it. Do not edit it, author a competing patch, or open another pull request.
+修正の主体は既存の成果物にある。それを検証する。編集したり、競合するパッチを書いたり、別のPRを開いたりしない。
 
 ## Qualify the artifact
 
-Require one concrete artifact:
+次のいずれかの具体的な成果物を必須とする。
 
-- An open pull request with code changes that address the symptom
-- A merged pull request
-- A merged commit with matching code and intent
+- 症状に対処するコード変更を含む、オープンなPR
+- マージ済みのPR
+- コードと意図が一致する、マージ済みのコミット
 
-A thread claim, tracker status, branch name, or cause hypothesis without a pull request or commit is not enough.
+PRやコミットを伴わないスレッド上の主張、トラッカーのステータス、ブランチ名、原因の仮説だけでは不十分である。
 
-When several artifacts exist, choose the one linked from the source thread or tracker. Otherwise choose the closest match to the affected code and state why.
+成果物が複数ある場合は、報告元スレッドまたはトラッカーからリンクされているものを選ぶ。リンクがなければ、影響を受けるコードに最も近いものを選び、その理由を述べる。
 
 ## Protect the working tree
 
-Use an isolated worktree or another clean checkout when the repository supports it. Do not overwrite user changes.
+リポジトリが対応している場合は、隔離したworktreeか、別のクリーンなチェックアウトを使う。ユーザーの変更を上書きしない。
 
-Record:
+次を記録する。
 
-- Baseline revision
-- Patched revision
-- Pull request or commit URL
-- Build and environment inputs shared by both runs
+- ベースラインのリビジョン
+- パッチ適用後のリビジョン
+- PRまたはコミットのURL
+- 両方の実行で共有するビルドと環境の入力
 
-Use regular `github.com` pull request links.
+PRのリンクには、通常の `github.com` のものを使う。
 
 ## Measure the baseline
 
-For an open pull request, use its base branch as the baseline.
+オープンなPRの場合は、そのベースブランチをベースラインとする。
 
-For a merged fix, use the revision immediately before the fix when that revision builds and represents the old behavior.
+マージ済みの修正の場合は、修正直前のリビジョンがビルドでき、以前の動作を表しているなら、そのリビジョンを使う。
 
-Through the configured control adapter:
+設定済みのコントロールアダプターを通じて、次を行う。
 
-1. Bring up the baseline app.
-2. Confirm the correct app and environment.
-3. Run the reported path through real UI actions.
-4. Observe the discriminating symptom.
-5. Reset and repeat it.
-6. Capture baseline recording, screenshot, and state check.
+1. ベースラインのアプリを起動する。
+2. アプリと環境が正しいことを確認する。
+3. 報告された経路を、実際のUI操作でたどる。
+4. 問題の有無を見分けられる症状を観察する。
+5. リセットして、もう一度繰り返す。
+6. ベースラインの録画、スクリーンショット、状態確認の結果を取得する。
 
-If the symptom does not appear twice on the baseline, there is no baseline. Do not claim that the fix works.
+ベースラインで症状が2回現れなければ、ベースラインは成立していない。修正が効いていると主張しない。
 
 ## Measure the patched build
 
-Build and run the pull request or fix commit with the same environment and data.
+PRまたは修正コミットを、同じ環境とデータでビルドして実行する。
 
-1. Run the same UI path.
-2. Repeat it twice.
-3. Confirm that the broken state is gone.
-4. Confirm the expected state appears.
-5. Capture after recording, screenshot, and the same state check.
+1. 同じUI経路をたどる。
+2. それを2回繰り返す。
+3. 壊れた状態が解消していることを確認する。
+4. 期待される状態が現れることを確認する。
+5. 修正後の録画、スクリーンショット、同じ状態確認の結果を取得する。
 
-Do not stop at compilation or tests. The after result must come from a running patched app.
+コンパイルやテストが通っただけで終わらせない。修正後の結果は、パッチを適用して実際に動いているアプリから得なければならない。
 
 ## Outcomes
 
 ### Confirmed
 
-The baseline reproduces twice and the patched build resolves it twice.
+ベースラインで2回再現し、パッチ適用後のビルドで2回とも解消している。
 
-- Mark operations status as verified.
-- Link the artifact.
-- Post one concise source-thread reply after the source preflight.
-- Include the before and after result.
-- Open no pull request.
+- 運用ステータスを検証済みにする。
+- 成果物へのリンクを付ける。
+- 報告元の事前確認を行ってから、報告元スレッドに簡潔な返信を1件投稿する。
+- 修正前と修正後の結果を含める。
+- PRは開かない。
 
 ### Insufficient fix
 
-The symptom appears on both baseline and patched builds.
+ベースラインとパッチ適用後のビルドの両方で症状が現れる。
 
-- Mark operations status as reproduced but not fixed.
-- Link the artifact and say it did not resolve the symptom.
-- Post the normal confirmed-repro source update if the run has not already used it.
-- Open no competing pull request.
+- 運用ステータスを「再現したが未修正」にする。
+- 成果物へのリンクを付け、症状が解消しなかったことを述べる。
+- この実行でまだ使っていなければ、再現を確認したときの通常の更新を報告元に投稿する。
+- 競合するPRは開かない。
 
 ### Inconclusive
 
-The baseline does not reproduce, the patched app cannot run, or the evidence does not show the discriminating state.
+ベースラインで再現しない、パッチ適用後のアプリを実行できない、または証拠に問題の有無を見分けられる状態が写っていない。
 
-- Do not claim success.
-- State which half could not be measured.
-- Keep the result in the operations thread or run output.
-- Post nothing in the source thread unless a direct question requires an answer.
+- 成功したと主張しない。
+- どちら側を測定できなかったかを述べる。
+- 結果は運用スレッドまたは実行出力にとどめる。
+- 直接の質問に答える必要がある場合を除き、報告元スレッドには何も投稿しない。
 
 ## Cleanup
 
-Stop both builds, remove temporary profiles and captures according to retention policy, and return the repository to its prior state without discarding user work.
+両方のビルドを停止し、一時プロファイルと取得したデータを保持ポリシーに従って削除し、ユーザーの作業を破棄せずにリポジトリを元の状態に戻す。

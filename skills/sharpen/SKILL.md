@@ -1,16 +1,16 @@
 ---
 name: sharpen
-description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
+description: "タスクを大きくするのではなく深くし、そのうえでプロンプトを書き直す。/sharpen や、「このタスクをもっと深くして」「このプロンプトを研ぎ澄まして」といった依頼で使う。"
 disable-model-invocation: true
 ---
 
-I want a deeper version of this task, not a bigger one. Before rewriting it, do four things:
+このタスクを大きくするのではなく、深くしてほしい。書き直す前に、次の4つを行う。
 
-1. Say what a top professional in this field would do here that I'm not asking for.
-2. Name the rawest material they would start from instead of what has already been digested for me.
-3. Name the specific methods and tools they would use.
-4. Say what, other than you or me, would show the result is right.
+1. この分野の一流の専門家ならここで行うはずなのに、私が頼んでいないことを述べる。
+2. 私向けにすでにかみ砕かれたものではなく、その専門家が出発点にする最も生の素材を挙げる。
+3. その専門家が使う具体的な手法とツールを挙げる。
+4. あなたと私以外の何が、結果の正しさを示すのかを述べる。
 
-Then rewrite my prompt to ask for exactly that.
+そのうえで、まさにそれを求めるように私のプロンプトを書き直す。
 
-Have the rewritten prompt ask the agent to prototype any choice an experiment can settle and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make.
+書き直したプロンプトでは、実験で決着がつく選択はすべてプロトタイプを作って試し、観察した結果に基づいて選択肢を1つ推奨するよう、エージェントに求める。実験では決着がつかないプロダクトや好みに関する選択は、私が決められるように残す。

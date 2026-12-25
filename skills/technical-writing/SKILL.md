@@ -1,70 +1,70 @@
 ---
 name: technical-writing
-description: "Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages."
+description: "技術文書の基準を層ごとにまとめたもの。Diátaxisの構成、Google developer styleの文、STEの指示文ルール、Global Englishの構文からなる。/technical-writing と指定されたときや、ドキュメント、RFC、README、PRの説明、コミットメッセージを書く・レビューするときに使う。"
 disable-model-invocation: true
 ---
 
 # Technical writing
 
-Write so a tired engineer understands on the first read.
+疲れたエンジニアが一読で理解できるように書く。
 
-- Cut every word that does no work.
-- Use the short, everyday word: "use", not "utilize".
-- When a rule makes a sentence worse, fix the sentence another way or leave it alone.
-- Write the real symbol, file, flag, or command name, not a synonym or a description of it.
-- Don't invent jargon. Use the words a developer would say out loud. Say what a named pattern means the first time.
+- 役に立っていない語はすべて削る。
+- 短い日常語を使う。"utilize" ではなく "use" と書く。
+- ルールに従うと文が悪くなる場合は、別の方法で直すか、そのままにする。
+- シンボル、ファイル、フラグ、コマンドは実際の名前で書く。言い換えや説明で済ませない。
+- 専門用語を作り出さない。開発者が口に出して使う言葉で書く。名前の付いたパターンは、初出でその意味を説明する。
 
 ## Vary the rhythm
 
-- Mix sentence lengths. Split the sentence that carries two thoughts. Keep the long sentence that carries one.
-- Have a view in explanation. Keep reference dry.
-- Be specific. Not "schema changes can cause issues" but "a column rename fails the build".
+- 長い文と短い文を混ぜる。2つの考えを含む文は分ける。1つの考えを述べる長い文はそのまま残す。
+- Explanationでは自分の見解を持つ。Referenceは淡々と書く。
+- 具体的に書く。"schema changes can cause issues" ではなく "a column rename fails the build" と書く。
 
 ## Pick the mode first (Diátaxis)
 
-One document, one mode. Don't mix modes. Split and link instead.
+1つの文書には1つのモードだけを使う。モードを混ぜず、文書を分けてリンクする。
 
-- **Tutorial: learning by doing.** Say what the learner will build. Every step produces a visible result, and you say what they should see. Explanation gets one clause and a link.
-- **How-to: steps to a goal.** Solve the reader's problem. Assume competence. Action only. Allow forks. Name the guide by the task.
-- **Reference: facts for lookup.** Only describe. Be dry, complete, and sure. Mirror the structure of the thing described.
-- **Explanation: understanding and why.** One bounded topic. Give context: design decisions, history, constraints, alternatives. Opinion is allowed here and nowhere else.
+- **Tutorial: やってみて学ぶ。** 学習者が何を作るのかを伝える。どの手順でも目に見える結果が出るようにし、何が見えるはずかを書く。説明は1節にとどめ、リンクを添える。
+- **How-to: 目標に至る手順。** 読者の問題を解決する。読者に能力があることを前提にする。行動だけを書く。分岐はあってよい。ガイドにはタスクの名前を付ける。
+- **Reference: 調べるための事実。** 記述だけをする。淡々と、漏れなく、断定して書く。説明する対象の構造をそのまま反映する。
+- **Explanation: 理解と理由。** 範囲を区切った1つのトピックを扱う。設計判断、経緯、制約、代替案といった背景を示す。意見を書いてよいのはここだけである。
 
 ## Write sentences to the reader (Google developer style)
 
-- Talk to the reader as "you", in the present tense.
-- Say who does what. Passive is fine only when the actor is unknown or beside the point.
-- Write instructions as commands. Put the condition before the instruction and the common case first.
-- No buzzwords, no figurative language, no "please", and never "simply", "easy", or "quickly" in a procedure.
-- Don't pre-announce, and don't start consecutive sentences with the same phrase.
-- Link with words that say where the link goes.
-- Headings carry the point, in sentence case. One h1 per page, no skipped levels.
-- Numbered lists for sequences, bullets for everything else. Introduce a list with a complete sentence. Keep items parallel.
-- Code goes in code font. UI elements go in bold. Use serial commas. Drop "etc.".
+- 読者に "you" で語りかけ、現在形で書く。
+- 誰が何をするのかを書く。受動態を使ってよいのは、行為者が不明か、重要でないときだけである。
+- 指示は命令形で書く。条件は指示の前に置き、よくあるケースを最初に書く。
+- バズワード、比喩表現、"please" を使わない。手順の中では "simply"、"easy"、"quickly" を決して使わない。
+- これから述べることを予告しない。連続する文を同じ語句で始めない。
+- リンクには、リンク先が分かる言葉を使う。
+- 見出しで要点を伝え、sentence caseで書く。h1は1ページに1つとし、見出しレベルを飛ばさない。
+- 順序のあるものは番号付きリスト、それ以外は箇条書きにする。リストの前には完全な文で導入を置く。項目の形は揃える。
+- コードはコードフォントにする。UI要素は太字にする。serial commaを使う。"etc." は削る。
 
 ## Make statements load one at a time (STE rules)
 
-- One instruction per sentence. One thought per sentence everywhere else.
-- Split instructions longer than about 20 words and other sentences longer than about 25.
-- Put the warning or condition before the step it guards.
-- Keep "the" and "a".
-- Give each word one meaning, and pick one word per action.
-- Write procedures as direct commands, never as narration and never in the passive.
-- Avoid "-ing" words where you can.
+- 指示は1文に1つにする。それ以外の文でも、1文に1つの考えだけを書く。
+- 約20語を超える指示と、約25語を超えるそれ以外の文は分割する。
+- 警告や条件は、それが関わる手順の前に置く。
+- "the" と "a" を省かない。
+- 1つの語には1つの意味だけを持たせ、1つの動作には1つの語を選ぶ。
+- 手順は直接の命令で書く。語り口調や受動態では決して書かない。
+- "-ing" の付く語はできるだけ避ける。
 
 ## Leave no sentence open to two readings (Global English)
 
-- Keep words like "only" and "not" next to the word they change.
-- Break up long noun strings.
-- Make every "it", "they", and "this" point at one obvious thing. Never use "this" or "which" to point at a whole clause.
-- Don't drop verbs, or the small words that show structure, such as "that".
-- Repeat the article in a series when it prevents a misread. Say which parts "and" or "or" joins.
-- Use periods, not semicolons or em dashes. No slashes, and no "(s)". Make text in parentheses a full grammatical unit.
-- Call each thing by one name, everywhere.
-- Skip idioms, colloquialisms, Latin abbreviations, and metaphors.
+- "only" や "not" のような語は、修飾する語のすぐ隣に置く。
+- 長い名詞の連なりは分解する。
+- "it"、"they"、"this" は、どれも明らかな1つのものを指すようにする。"this" や "which" で節全体を指すことは決してしない。
+- 動詞や、"that" のように構造を示す小さな語を省かない。
+- 誤読を防げる場合は、列挙の中で冠詞を繰り返す。"and" や "or" がどの部分をつないでいるのかを明示する。
+- セミコロンやemダッシュではなく、ピリオドを使う。スラッシュと "(s)" は使わない。括弧内の文章は、文法的に完結した単位にする。
+- 1つのものは、どこでも1つの名前で呼ぶ。
+- 慣用句、口語表現、ラテン語の略語、比喩は使わない。
 
 ## Voice and repo specifics
 
-- Apply the **unslop** skill to every doc this skill touches. That skill owns the slop-pattern catalog: AI vocabulary, filler, hedging, formatting tells.
-- PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. A PR body is a briefing that a reviewer can read in under a minute. Do not paste swarm logs, SHA lists, or metric tables. Link them.
-- Product UI strings are not documentation. Use your product's copy guidelines for those.
-- Indent code snippets with tabs. Write real paths. Make every count or tree claim true at the commit that lands it, and include the command that regenerates it.
+- このスキルで扱うすべての文書に **unslop** スキルを適用する。slopのパターン集(AI特有の語彙、埋め草、ぼかし表現、書式に出る癖)は、そちらのスキルが管轄する。
+- PRの説明とコミットメッセージも文章である。Diátaxis以外のすべての層を適用する。PR本文は、レビュアーが1分以内に読める要約にする。swarmのログ、SHAの一覧、メトリクスの表は貼り付けず、リンクする。
+- 製品のUI文字列はドキュメントではない。それには製品のコピーガイドラインを使う。
+- コードスニペットはタブでインデントする。実際のパスを書く。件数やツリーに関する記述は、それを取り込むコミットの時点で正しいものにし、再生成するためのコマンドを添える。

@@ -1,13 +1,13 @@
 ---
 name: principle-sequence-verifiable-units
-description: "Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer."
+description: "複数の手順からなる作業(一括修正、マイグレーション、似た編集の連続)と、コミットやPRの積み重ね方に適用する。作業を、それぞれ検証可能な状態で終わる小さな単位に分け、次に進む前に1つずつ確認し、並び順そのものがレビュアーへの証明になるように届ける。"
 disable-model-invocation: true
 ---
 
 # Sequence work into verifiable units
 
-Order work as small units that each end in a state you can check, and do not advance until the current one is green.
+作業を、それぞれ確認できる状態で終わる小さな単位に並べ、現在の単位がグリーンになるまで先に進まない。
 
-In a sweep, migration, or run of similar edits, each unit is a bracket: known-good state, one change, run the check, proceed. Run the per-unit check even when a tool does the edits.
+一括修正、マイグレーション、似た編集の連続では、各単位がひとまとまりの区切りになる。正常と分かっている状態から始め、変更を1つ加え、チェックを実行し、次に進む。編集をツールが行う場合でも、単位ごとのチェックを実行する。
 
-Deliver in the order that proves the work: the failing test first, then the fix. The subtraction before the reshape. The baseline before the treatment. Each commit lands on its own.
+作業の正しさを証明する順序で届ける。先に失敗するテスト、次に修正。作り替えの前に削除。変更を加えたものの前にベースライン。各コミットは、それぞれ単独で取り込める。

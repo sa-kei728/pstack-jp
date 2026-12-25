@@ -1,24 +1,24 @@
 ---
 name: no-comments
-description: "Spawn Comment Sicko, fix accepted findings, and offer encodings for claimed constraints."
+description: "Comment Sicko を起動し、受け入れた指摘を修正し、コメントが主張する制約をコードなどの仕組みに落とし込む案を示す。"
 disable-model-invocation: true
 ---
 
 # No comments
 
-Spawn Comment Sicko. Act on accepted findings.
+Comment Sicko を起動する。受け入れた指摘に対応する。
 
-Defer to Comment Sicko's fresh perspective.
+Comment Sicko の新鮮な視点を尊重する。
 
 ## Scope
 
-Use the caller's files or diff. Otherwise use the current diff against the base branch, default `main`, including the working tree.
+呼び出し元が指定したファイルか diff を使う。指定がなければ、ベースブランチ(デフォルトは `main`)に対する現在の diff を、作業ツリーも含めて使う。
 
 ## Steps
 
-1. Spawn `Task` with `subagent_type: "comment-sicko"`. Pass the scope. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Do not restate its rules. If your harness doesn't have comment-sicko registered as a subagent (any harness other than Cursor with the pstack plugin), spawn a general subagent instead: `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. Its prompt is [`references/comment-sicko.md`](references/comment-sicko.md) verbatim, then the scope. If your harness has no subagent tool, as in Pi without an extension, run that prompt yourself in a fresh pass over the scope.
-2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `/why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it, except a `REVIEW` keep about an outside rule, which stays until someone checks that rule. Report it open. Revert and rerun one rejected report with the failure named. If you reject the rerun too, revert only its rejected findings, report them open, and go on with the accepted ones.
-3. Fix trivial accepted flags directly by deleting a dead path, dropping a parameter, or using the real API. If any fix needs a shape, run `/architect` once for the accepted set and surrounding code. Stop at the sketch. Architect shapes. Step 4 implements.
-4. Implement the smallest root-cause fix in scope. Remove every named workaround. If the root cause is out of scope, land the smallest in-scope fix and report the rest open. The **principle-fix-root-causes** and **principle-redesign-from-first-principles** skills guide intent only. Neither authorizes widening the fence nor fixing instances outside it. Never bolt on symptom guards.
-5. Constraint comments say `do not remove`, `do not change wording`, or `talk to X before changing`. Leave keeps about things we cannot change. Offer the cheapest in-scope type, runtime, test, or CI lint. Wait for interactive approval. Unattended and eval require caller pre-approval. If approved, encode then delete. Otherwise delete, report the constraint open, and sketch out-of-scope work.
-6. Report the deletion count, restored comments, `REVIEW` keeps, reruns, architect sketch, fixes, encoding offers, encodings, unenforced constraints, and other open work.
+1. `subagent_type: "comment-sicko"` を指定して `Task` を起動する。範囲を渡す。各 subagent の推論レベルは、**poteto-mode** スキルの Subagents セクションに従って、作業に合わせて選ぶ。Comment Sicko のルールを言い直さない。ハーネスに comment-sicko が subagent として登録されていない場合(pstack プラグインを入れた Cursor 以外のすべてのハーネス)は、代わりに汎用の subagent を起動する。Claude Code では `Agent`(`subagent_type: general-purpose`)、OpenCode では `task`(`subagent_type: general`)、Codex では `spawn_agent` を使う。プロンプトは、[`references/comment-sicko.md`](references/comment-sicko.md) の内容を一字一句そのまま入れ、その後に範囲を続ける。拡張機能のない Pi のように、ハーネスに subagent のツールがない場合は、範囲に対する新しいパスとして、そのプロンプトを自分で実行する。
+2. 報告と diff を調べる。アプリケーションコードの編集、範囲からの逸脱、例外で保護されたコメントの削除、理由を誤って述べた `MUST KILL`、意図的に残したコードを有罪扱いするフラグは却下する。自分たちのコードの意外な挙動に対する作り変えのフラグは、対応すべきものとして残す。それらのコメントは復元しない。残すと判断されたコメントが生き残るのは、自分たちには変えられないものについてのコメントだという証明がある場合だけである。範囲内の lint と TypeScript の抑制に見落としがないか監査する。正しさや安全性に関わる抑制は、対応すべき `MUST KILL` のままにする。削除を復元するのは、例外に正確に当てはまり、範囲内での証明がある場合だけにする。根拠の薄い `IMPORTANT` や `do not remove` について、削除または残す判断を受け入れる前に、そのシンボルをたどるか、それに対して `/why` を実行する。削除の是非があいまいなら、復元しない。残す判断が反証されたか、まだあいまいなら、そのコメントを削除する。ただし、外部のルールについての `REVIEW` の残留分は例外で、誰かがそのルールを確かめるまで残す。それは未解決として報告する。却下した報告は、変更を元に戻し、何が失敗だったかを明示して1回だけ再実行する。再実行の結果も却下する場合は、却下した指摘の分だけを元に戻し、未解決として報告し、受け入れた指摘の対応に進む。
+3. 受け入れたフラグのうち些細なものは、使われていないパスを削除する、パラメーターをなくす、本来の API を使うなどして直接直す。形の設計が必要な修正が1つでもあれば、受け入れた指摘全体と周辺のコードを対象に、`/architect` を1回だけ実行する。スケッチの段階で止める。形を決めるのは architect で、実装するのは手順4である。
+4. 範囲内で、根本原因に対する最小の修正を実装する。名指しされた回避策をすべて取り除く。根本原因が範囲外にある場合は、範囲内でできる最小の修正を入れ、残りを未解決として報告する。**principle-fix-root-causes** と **principle-redesign-from-first-principles** のスキルは、意図の指針にとどまる。どちらも、範囲を広げることや、範囲外にある同様の箇所を直すことを認めるものではない。症状を抑えるだけのガードを決して後付けしない。
+5. 制約のコメントとは、`do not remove`、`do not change wording`、`talk to X before changing` などと書かれたものである。自分たちには変えられないものについて残すと判断したコメントは、そのままにする。それ以外には、型、ランタイム、テスト、CI の lint のうち、範囲内で最も安く済む落とし込み先を提案する。対話中は承認を待つ。無人実行と eval では、呼び出し元の事前承認を必須とする。承認されたら、仕組みに落とし込んでから削除する。承認されなければ、削除して制約を未解決として報告し、範囲外の作業の概要を示す。
+6. 削除した数、復元したコメント、`REVIEW` の残留分、再実行、architect のスケッチ、修正、落とし込みの提案、実際に落とし込んだもの、強制されていない制約、その他の未解決の作業を報告する。

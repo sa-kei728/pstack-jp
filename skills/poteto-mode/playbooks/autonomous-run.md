@@ -1,13 +1,13 @@
 ### Autonomous run
 
-**You own the exit condition. Define done, then drive to it without stopping.**
+**終了条件には、あなたが責任を持つ。何をもって完了とするかを定め、そこまで止まらずに進める。**
 
-1. State the exit condition as a checkable predicate before the first iteration (tests green, repro fixed, all N PRs merged, pixel-diff zero).
-2. Pick the wake mechanism using your harness's `/loop` command (built into Cursor and Claude Code, not a pstack skill. Without one, see **Harness** in SKILL.md). An event to watch (CI, a merge, a ref advancing) gets a watcher subagent that wakes you on the event, with a long time-based heartbeat as fallback. No event gets a fixed-interval heartbeat sized to when the result is worth re-checking. Pick each subagent's reasoning level for the job, per the Subagents section.
-3. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, commits if it advanced, discards changes that didn't help. Belt-and-suspenders that "might help" gets reverted, not left to ride.
-   Sequence the work via the **sequence-verifiable-units** principle skill, verifying each unit before the next instead of batching checks at the end.
-4. Mid-run discoveries that support the goal are yours. Address broken skills, related bugs, flaky verifiers, review noise, tooling failures, orphaned follow-ups, and fixable drift yourself via poteto-mode. Put out-of-band fixes in their own PR. Do not park reversible work for the human or use `AskQuestion`. Surface only irreversible actions, genuine product or preference calls no experiment can settle, or a real dead end. Keep the predicate as the main drive, and return to it after each side fix.
-5. Checkpoint every iteration via the **show-me-your-work** skill, a row for what changed and whether the predicate moved.
-6. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
+1. 最初の反復の前に、終了条件をチェック可能な述語として述べる(テストが green、再現手順で問題が起きなくなった、N 個の PR がすべてマージ済み、ピクセル差分がゼロ、など)。
+2. ハーネスの `/loop` コマンドを使って、再開のきっかけになる仕組みを選ぶ(Cursor と Claude Code に組み込まれているもので、pstack のスキルではない。ない場合は SKILL.md の **Harness** を参照する)。監視できるイベント(CI、マージ、ref の前進)があれば、そのイベントであなたを起こす監視用の subagent を付け、フォールバックとして間隔の長い時間ベースのハートビートを用意する。イベントがなければ、結果を再確認する価値が出る頃合いに合わせた固定間隔のハートビートにする。各 subagent の推論レベルは、Subagents セクションに従って仕事に合わせて選ぶ。
+3. 反復ごとに、証拠が裏付ける最小の変更を加え、述語に照らして検証し、前進したらコミットし、役に立たなかった変更は捨てる。「役に立つかもしれない」という念のための変更は、残しておかずに元に戻す。
+   **sequence-verifiable-units** の原則スキルに従って作業を並べ、チェックを最後にまとめず、次に進む前に各単位を検証する。
+4. 実行中に見つけたもののうち、ゴールの助けになるものはあなたの仕事である。壊れたスキル、関連するバグ、不安定な検証手段、レビューのノイズ、ツールの不具合、放置された後続作業、直せるずれは、poteto-mode を使って自分で対処する。本筋から外れた修正は、専用の PR に分ける。元に戻せる作業をユーザー待ちにしたり、`AskQuestion` を使ったりしない。ユーザーに知らせるのは、元に戻せない操作、実験では決着がつかない本当にプロダクトや好みに関わる判断、本当の行き詰まりだけにする。主な推進力は述語に置き、寄り道の修正が終わるたびにそこへ戻る。
+5. **show-me-your-work** スキルに従って、反復ごとにチェックポイントを残す。何を変えたか、述語が動いたかどうかを1行に記録する。
+6. 述語が満たされたら止まる。停滞は止まる理由にならないので、続けながらやり方を切り替えて突破する。本当に行き詰まったら、空回りせずに知らせる。達成を宣言するために述語を緩めることは、決してしない。
 
-**Reply:** the exit condition, iterations run, what landed, what was discarded, final predicate state.
+**Reply:** 終了条件、実行した反復、取り込んだもの、捨てたもの、述語の最終状態。

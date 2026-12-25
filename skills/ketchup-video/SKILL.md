@@ -1,29 +1,29 @@
 ---
 name: ketchup-video
-description: "Catch the user up like /ketchup, with a short subtitled video of slides for what happened and the waiting calls as text under it. Use for /ketchup-video."
+description: "/ketchup と同じようにユーザーに状況を伝える。何が起きたかは字幕付きスライドの短い動画で見せ、ユーザーの判断を待っている事項はその下にテキストで載せる。/ketchup-video で使う。"
 disable-model-invocation: true
 ---
 
 # Ketchup video
 
-Follow [`/ketchup`](../ketchup/SKILL.md), but show what happened in a short subtitled video instead of its summary and visuals. Its window starts at the last message the user wrote before `/ketchup-video`, not before any earlier `/ketchup`. Writing and rendering the video, outside the repo, is the one exception to its read-only rule. The reply is ketchup's opening sentence, the embedded video, one line naming any work left that you can do yourself, and the action items. When the video shows a call's options, call each option by the name the video gives it. If the render fails, say so in one line and give only the calls.
+[`/ketchup`](../ketchup/SKILL.md) に従う。ただし、何が起きたかは、ketchupの要約と図の代わりに字幕付きの短い動画で見せる。対象期間は、ユーザーが `/ketchup-video` の前に書いた最後のメッセージから始まる。それより前に `/ketchup` があっても、その前から始めるのではない。リポジトリの外で動画を書き出してレンダリングすることは、ketchupの読み取り専用ルールに対する唯一の例外である。返答は、ketchupの冒頭の1文、埋め込んだ動画、自分でできる残りの作業があればそれを挙げる1行、アクション項目で構成する。動画で判断の選択肢を見せるときは、返答でも各選択肢を動画で付けた名前で呼ぶ。レンダリングに失敗したら、そのことを1行で伝え、判断を待っている事項だけを示す。
 
 ## Slides
 
-Use the screenshots, recordings, diffs, and data the work produced, not the chat's prose about them. Before you draw, write the one sentence the user should leave with and one line per slide. Drop each slide that does not change what the user knows. Use at most 10 slides, and fewer is better. Neither note goes in the reply.
+作業で生まれたスクリーンショット、録画、diff、データを使い、それらについてのチャットの文章は使わない。描く前に、ユーザーに持ち帰ってほしい1文と、スライドごとの1行を書く。ユーザーの知識を変えないスライドはすべて外す。スライドは最大10枚とし、少ないほどよい。どちらのメモも返答には載せない。
 
-Each slide makes one point. Build the slides on one picture and change it from slide to slide, rather than cut to an unrelated one. A color or shape means the same thing on every slide. Show the work in pictures, such as how a system works, a PR stack with each PR's state, a before and after of a fix, or options side by side. Point at what changed with arrows, highlights, and motion. A slide is never a bullet list, a status list, a table, or boxes with nothing connecting them.
+1枚のスライドで伝える要点は1つにする。無関係な絵に切り替えるのではなく、1つの絵を土台にして、スライドごとに変化させていく。色や形の意味は、すべてのスライドで同じにする。システムの仕組み、各PRの状態を添えたPRスタック、修正の前後、横に並べた選択肢などを、絵で見せる。変わったところは、矢印、強調、動きで指し示す。箇条書き、状態の一覧、表、つながりのない箱の並びをスライドにしてはならない。
 
-Keep text to the minimum. Put each label on the thing it names, in plain words a person would say, not tags like "Tests: pass". Never caption what a picture shows, and never give a fact twice, across slides or in the text under them.
+テキストは最小限にする。ラベルは、それが指すものの上に置き、「テスト: pass」のようなタグではなく、人が口にする平易な言葉で書く。絵が示していることを説明文で繰り返さない。スライド間でも、動画の下のテキストでも、同じ事実を2度伝えない。
 
-Show what came of each thing the user asked for, and whether it is done, still running, failed, or not checked. Never show something done that still waits on the user. Show any bug found and fixed on the way. If a visible change has no screenshot, say so on its slide and name what changed on screen. Draw only from facts you have. Never invent a number, and never draw a screen you did not capture.
+ユーザーが頼んだことのそれぞれについて、どうなったか、そして完了、実行中、失敗、未確認のどれなのかを見せる。まだユーザーを待っているものを、完了として見せない。途中で見つけて直したバグがあれば見せる。目に見える変更のスクリーンショットがなければ、そのスライドにその旨を書き、画面上で何が変わったかを挙げる。描くのは、手元にある事実だけにする。数値を決して作り上げず、キャプチャしていない画面を決して描かない。
 
 ## Subtitles
 
-Give each slide one short subtitle line, about ten words, that says its point the way you would tell the user, from only what that slide shows. Say what the picture means rather than read out its labels. Put the subtitle in a strip below the slide, the same height on every slide and empty except for the subtitle, so it never covers the slide. Set it small, but readable when the video plays at chat size.
+各スライドに、10語ほどの短い字幕を1行付ける。そのスライドが示していることだけをもとに、ユーザーに話して伝えるような言い方で要点を述べる。ラベルを読み上げるのではなく、絵の意味を伝える。字幕はスライドの下の帯に置く。帯の高さは全スライドで同じにし、字幕以外は何も入れず、字幕がスライドを覆わないようにする。文字は小さめにするが、動画がチャットの表示サイズで再生されても読める大きさにする。
 
 ## Render
 
-Render one silent landscape video, such as an mp4, with motion between slides. Every frame is the slide itself, edge to edge, above its subtitle strip. Make the frames from the slides, never by recording a screen, and burn each subtitle into its slide's frames so it stays on screen for the slide's whole hold. The hold is the time a slide is fully on screen, not counting the motion into or out of it. Hold each slide long enough to read the words it adds, at least one second for each three words. A slide adds its subtitle and each word that was not on the slide before it, including a label it changes. The first slide adds all its words. Words inside a screenshot do not count.
+スライド間に動きのある、無音の横長の動画をmp4などで1本レンダリングする。どのフレームも、字幕の帯の上に、スライドそのものを端から端まで表示する。フレームはスライドから作り、画面の録画では決して作らない。字幕はそのスライドのフレームに焼き込み、スライドの表示時間を通して画面に残るようにする。表示時間とは、スライドが完全に画面に出ている時間であり、出入りの動きは含めない。各スライドは、そこで加わる語を読める長さだけ表示し、3語につき少なくとも1秒とする。スライドで加わる語とは、字幕と、直前のスライドになかったすべての語であり、変更したラベルも含む。最初のスライドでは、すべての語が加わる語になる。スクリーンショットの中の語は数えない。
 
-Before you embed the video, check the rendered file. Look at one frame from each slide at chat size, and check that its subtitle is readable and covers nothing. Measure each hold by matching the file's frames to the slide, not with a still-frame detector, which counts the faint ends of a fade as still. Count the words each slide adds against its measured hold. Fix any slide you cannot read in that time, render again, and check again.
+動画を埋め込む前に、レンダリングしたファイルを確認する。各スライドから1フレームずつチャットの表示サイズで見て、字幕が読めること、何も覆っていないことを確かめる。表示時間は、ファイルのフレームをスライドと照合して測る。静止フレームの検出器は、フェードの端のかすかな部分まで静止と数えるので使わない。各スライドで加わる語を数え、測った表示時間と突き合わせる。その時間で読めないスライドがあれば直し、もう一度レンダリングして、もう一度確認する。

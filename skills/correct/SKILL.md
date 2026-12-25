@@ -1,32 +1,32 @@
 ---
 name: correct
-description: "Find the mistakes agents keep repeating in this repo and make each one impossible. Try architecture first, then types, then a lint whose error names the fix, then a test, and write docs last. Prove each check fails on a real past mistake. Repeat this each time the operator corrects you. Use for /correct."
+description: "このリポジトリでエージェントが繰り返している間違いを見つけ、それぞれを起こりえないようにする。まずアーキテクチャ、次に型、次に直し方を名指しするエラーを出す lint、次にテストを試し、ドキュメントは最後に書く。それぞれのチェックが、過去に実際にあった間違いで失敗することを証明する。オペレーターに訂正されるたびに、これを繰り返す。/correct で使う。"
 disable-model-invocation: true
 ---
 
 # Correct
 
-The operator keeps correcting agents in this repo for the same mistakes. Change the repo so the next agent can't make them.
+オペレーターは、このリポジトリで同じ間違いについてエージェントを訂正し続けている。次のエージェントがその間違いをできないように、リポジトリを変える。
 
-Assume every contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Design the repo so a change that looks right from one file is right for the whole repo.
+コントリビューターは全員、自分が開いたファイルしか見ず、いちばん近くの例を写し、コンパイルが通る最短の道を選ぶエージェントだと想定する。1つのファイルから見て正しそうな変更が、リポジトリ全体にとっても正しくなるように、リポジトリを設計する。
 
 ## Find the mistake classes
 
-First, read recent commits, reverts, review comments, agent instruction files, and comments that explain workarounds. Group the mistakes into classes. A class counts once it has happened twice.
+まず、最近のコミット、revert、レビューコメント、エージェント向けの指示ファイル、回避策を説明するコメントを読む。間違いを種類ごとにまとめる。2回起きたら、1つの種類として数える。
 
 ## Fix each class at the highest level that works
 
-1. **Eliminate it with architecture.** Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails. Replace hand-synced lists with one source of truth. Delete old ways and dead code an agent would copy.
-2. **Enforce it with types so the bad state can't be written.** If bad code still compiles, add a lint or CI check whose error names the file, type, or function to use instead. If the pattern is already common, fail only when a change adds more.
-3. **Test the behavior.** Fix or delete any test that still passes when the behavior it checks breaks, or that fails when only the internals change.
-4. **Write docs or agent rules last, only for judgment calls.** Nothing fails when an agent skips them.
+1. **アーキテクチャでなくす。** 状態にはそれぞれ所有者を1つ、作業にはそれぞれ正式なやり方を1つ決める。内部実装を隠し、間違った import が失敗するようにする。手作業で同期しているリストは、信頼できる唯一の情報源に置き換える。古いやり方や、エージェントが写しそうな使われていないコードは削除する。
+2. **型で強制し、不正な状態を書けないようにする。** それでも悪いコードがコンパイルを通るなら、代わりに使うべきファイル、型、関数をエラーで名指しする lint か CI チェックを加える。そのパターンがすでに広まっているなら、変更によって増えたときだけ失敗させる。
+3. **挙動をテストする。** 確かめているはずの挙動が壊れても通るテストや、内部実装が変わっただけで失敗するテストは、直すか削除する。
+4. **ドキュメントやエージェント向けのルールは最後に、判断が要る事柄についてだけ書く。** エージェントが読み飛ばしても、何も失敗しないからである。
 
 ## Fix and prove
 
-Then fix the most frequent classes now, one commit each. Prove each new check fails on a real past mistake. Run the same command locally and in CI. Exceptions go on the offending line with a reason, an expiry date, and a human's approval.
+次に、最も頻度の高い種類から、1つにつき1コミットで、いま直す。新しいチェックそれぞれが、過去に実際にあった間違いで失敗することを証明する。ローカルと CI で同じコマンドを実行する。例外は、違反している行に、理由、期限、人間の承認を添えて書く。
 
 ## Keep the rule table
 
-Last, keep a table in the agent instruction file that pairs each rule with what enforces it. When the operator corrects you, fix the mistake and add the rule. If the rule was already there and nothing enforces it, that's a repeat, so fix it at the highest level in the same change. Drop a rule once its mistake can't happen.
+最後に、それぞれのルールと、それを強制している仕組みを対にした表を、エージェント向けの指示ファイルに維持する。オペレーターに訂正されたら、間違いを直し、ルールを追加する。ルールがすでにあり、それを強制する仕組みがなければ、それは再発なので、同じ変更の中で、可能な最も高いレベルで直す。その間違いが起こりえなくなったら、ルールを外す。
 
-**Reply:** each class with its evidence, the level you picked, and why a higher level didn't work.
+**Reply:** それぞれの種類について、証拠、選んだレベル、それより高いレベルではうまくいかなかった理由。

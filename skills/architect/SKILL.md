@@ -1,11 +1,11 @@
 ---
 name: architect
-description: "Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect, 'architect this', 'design this', or non-trivial work where jumping to code would lock in the wrong shape."
+description: "コードを書く前に型、シグネチャ、モジュール構造をスケッチし、実装が埋まっていく間も関わり続ける。/architect、「これを設計して」(\"architect this\"、\"design this\")、「設計を考えて」といった依頼や、いきなりコードを書くと誤った形に固まってしまう、自明でない作業で使う。"
 disable-model-invocation: true
 ---
 
 # Architect
 
-Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
+コードを書く前に、変更が触れるすべてのシステムをたどる。次に、変更の形を2つ、互いに異なるものとしてスケッチする(型、シグネチャ、モジュール境界)。そのうち、各状態の所有者が1つで、各タスクのやり方が1つで、呼び出し側の知るべきことが最も少ないものを選ぶ。回避策が繰り返されるなら、継ぎ当てをせずに設計し直す。
 
-For a large or contested design, run the **arena** skill instead of sketching alone.
+大規模な設計や意見の分かれる設計では、1人でスケッチせずに **arena** スキルを実行する。

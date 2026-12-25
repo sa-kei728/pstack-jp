@@ -1,8 +1,8 @@
 # Routing map example
 
-Copy this file outside `.cursor/automations/benny/`, for example to `.cursor/benny/routing.md`, and replace every placeholder. Point `routing.map_path` at the copy. Pack refreshes must not overwrite it.
+このファイルを `.cursor/automations/benny/` の外(たとえば `.cursor/benny/routing.md`)にコピーし、プレースホルダーをすべて置き換える。`routing.map_path` にはコピー先を指定する。パックの更新時にコピーを上書きしてはならない。
 
-The triage skill treats this as data. A route needs evidence from the report or cause trace. A keyword match alone is not enough.
+トリアージのスキルは、このファイルをデータとして扱う。振り分け先を決めるには、報告または原因の追跡から得た証拠が必要である。キーワードが一致しただけでは足りない。
 
 ```yaml
 routes:
@@ -53,9 +53,9 @@ ping_policy:
 
 ## Rules
 
-- Leave `fallback.destination` empty unless one team accepts all unmatched reports.
-- Use stable product areas, code paths, and error signatures.
-- Do not include private data in a public copy.
-- Do not paste raw user or channel IDs into an example that will be published.
-- Keep feature-owner pings off until the target team agrees to them.
-- A reroute tells the reporter where to go. The automation never cross-posts.
+- どのルートにも一致しない報告をすべて引き受けるチームがある場合を除き、`fallback.destination` は空のままにする。
+- プロダクト領域、コードパス、エラーシグネチャには、変わりにくいものを使う。
+- 公開するコピーに非公開データを含めない。
+- 公開する例に、ユーザーやチャンネルの生のIDを貼り付けない。
+- 機能オーナーへのメンションは、対象チームが同意するまで無効にしておく。
+- 振り分け先の変更では、報告者にどこへ行けばよいかを伝える。オートメーションがほかのチャンネルへ転載することはない。

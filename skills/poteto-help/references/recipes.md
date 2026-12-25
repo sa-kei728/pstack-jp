@@ -1,53 +1,53 @@
 # Prompts worth copying
 
-Swap in the real paths, skills, and done checks. Informal wording works.
+パス、スキル、完了のチェックは、実際のものに置き換える。くだけた言い回しでかまわない。
 
 ## Understand
 
-- `/poteto-mode read <thread>. restate the underlying issue in your own words, in plain english.`
-- `/in-your-own-words <long or messy ask>`
-- `/sharpen <the prompt you're about to send>`
-- `/reframe <what you're building, in your own words>`
-- `/poteto-mode investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
-- `use /how to understand <subsystem>. then use /why to find out why it broke recently.`
-- `/recall my work on <topic> from last week, then read <issue>.`
-- `/teach me why you implemented it this way and not <other way>. what did you trade off?`
-- `/poteto-mode take over this branch. read the decision log, find what's done, and continue. don't redo finished work.`
+- `/poteto-mode <thread> を読んで。根本にある問題を、自分の言葉で平易に言い直して。`
+- `/in-your-own-words <長い、またはまとまっていない依頼>`
+- `/sharpen <これから送るプロンプト>`
+- `/reframe <作っているものを自分の言葉で>`
+- `/poteto-mode <症状> の原因を調査して。分かっていること、使ったデータ、有力な仮説を教えて。コードはまだ変えないで。`
+- `/how で <サブシステム> を理解して。それから /why で、最近壊れた理由を調べて。`
+- `/recall 先週の <トピック> の作業を思い出して。それから <issue> を読んで。`
+- `/teach <別の方法> ではなくこの方法で実装した理由を教えて。何と何のトレードオフだった?`
+- `/poteto-mode このブランチを引き継いで。判断ログを読んで、何が終わっているかを把握して、続きを進めて。終わった作業はやり直さないで。`
 
 ## Build
 
-- Bug: `/poteto-mode <symptom>. repro first, then fix and verify.`
-- Bug in an app: `/poteto-mode repro this with /verify-<app>. if it repros on main, fix it and show me a video as proof.`
-- Bug with a cheap test: `/poteto-mode repro <bug> first. if there's a cheap test path, /tdd it. then fix and rerun.`
-- Feature: `/poteto-mode add <behavior>. <current output> stays byte-identical. verify both.`
-- Refactor: `/poteto-mode move <code> into one module, zero behavior change. record the current output first and prove it's unchanged after.`
-- Perf: `/poteto-mode <operation> takes <time> on <fixture>. trace it, fix the measured cause, show me before and after.`
+- バグ: `/poteto-mode <症状>。まず再現して、それから修正と検証をして。`
+- アプリのバグ: `/poteto-mode /verify-<app> でこれを再現して。main で再現したら修正して、証拠の動画を見せて。`
+- 手軽なテストがあるバグ: `/poteto-mode まず <バグ> を再現して。手軽にテストできるなら /tdd で進めて。それから修正して、もう一度実行して。`
+- 機能追加: `/poteto-mode <振る舞い> を追加して。<現在の出力> は1バイトも変えないで。両方を検証して。`
+- リファクタリング: `/poteto-mode <コード> を1つのモジュールにまとめて。振る舞いは一切変えないで。先に現在の出力を記録して、作業後も変わっていないことを証明して。`
+- 性能: `/poteto-mode <操作> が <フィクスチャ> で <時間> かかる。トレースを取って、計測で分かった原因を直して、前後の数値を見せて。`
 
 ## Design and plan
 
-- `/poteto-mode prototype a few options for <feature>. take screenshots or videos for me to compare.`
-- `/poteto-mode we need <feature>. /architect it first, and answer open questions with prototypes. let me review before proceeding.`
-- `/poteto-mode write a tutorial for how i would use <new package> first. then /teach me why it beats the current one.`
-- `ask /arena for a second opinion on this thread and our approach.`
-- `/poteto-mode turn this design into a plan. small verifiable PRs, each with its own verification steps.`
-- `/poteto-mode plan the migration of <library> to <target>. small verifiable PRs. the result must match the original exactly, bugs included.`
+- `/poteto-mode <機能> の案をいくつかプロトタイプにして。比べられるように、スクリーンショットか動画を撮って。`
+- `/poteto-mode <機能> が必要。まず /architect で設計して、未決の疑問はプロトタイプで答えを出して。先に進む前にレビューさせて。`
+- `/poteto-mode まず、<新しいパッケージ> を私がどう使うことになるかのチュートリアルを書いて。それから /teach で、今のものより優れている理由を教えて。`
+- `このスレッドと今の方針について、/arena でセカンドオピニオンをもらって。`
+- `/poteto-mode この設計を計画にして。検証できる小さなPRに分けて、それぞれに検証手順を付けて。`
+- `/poteto-mode <ライブラリ> から <移行先> への移行を計画して。検証できる小さなPRに分けて。結果は、バグも含めて元と完全に一致させて。`
 
 ## Review and ship
 
-- `/interrogate the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's a real bug or regression.` Read the Dropped list too.
-- `/no-prose <dir or repo>` audits agent-facing markdown, encodes enforceable rules in code and lints, and prunes the rest by blinded ablation.
-- `/create-formal-verification-skill prove <property> holds in <module>, even when <steps> interleave or retry.` After merges or refactors in that code: `/maintain-formal-verification-skill`.
-- `/swarm check every package under <dir> against its check script. one worker per package. one report.`
-- `/poteto-mode open the pr. small ordered commits, evidence in the description.`
-- `/poteto-mode babysit this pr. get it green.` For status only: `/poteto-mode check on pr <number>. anything outstanding?`
-- `/poteto-mode land the stack.`
+- `/interrogate ブランチ全体を疑ってかかって調べて。まだ何も変えないで。本物のバグかリグレッションでない限り、細かい指摘はいらない。` Droppedの一覧も読む。
+- `/no-prose <dir or repo>` は、エージェント向けのmarkdownを監査し、強制できるルールをコードとlintに組み込み、残りをブラインドのアブレーションで削る。
+- `/create-formal-verification-skill <手順> が入り混じったり再試行されたりしても、<モジュール> で <性質> が成り立つことを証明して。` そのコードでマージやリファクタリングをした後は: `/maintain-formal-verification-skill`。
+- `/swarm <dir> 以下の全パッケージを、それぞれのチェック用スクリプトで確認して。1パッケージにワーカー1つ。報告は1つにまとめて。`
+- `/poteto-mode PRを作成して。コミットは小さく順序立てて、証拠は説明文に入れて。`
+- `/poteto-mode このPRをbabysitして。greenにして。` 状況だけを知りたいとき: `/poteto-mode PR <番号> の様子を見て。残っていることはある?`
+- `/poteto-mode スタックをマージして。`
 
 ## Away and back
 
-- `/poteto-mode im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. don't ask me before committing. /loop until done. if you're truly stuck after a few hours, stop and write up why.`
-- `/show-me-your-work catch me up on what you did last night.` Read its Attention section first.
-- `/ketchup` catches you up on this chat since your last message and lists every call that waits on you.
-- `/poteto-mode full autopilot on this queue. each item is independent.`
-- `/poteto-mode autopilot these changes, but don't merge. i'll land them.`
-- `/reflect capture what we learned so the next run doesn't repeat it.` Approve only edits that change a future decision.
-- `/bro` restates the last reply in plain words.
+- `/poteto-mode もう寝るね。<base> から新しいworktreeを作って、<ゴール> を進めて。完了の条件は <チェック>。判断ログを残して。コミット前に私に確認しなくていい。終わるまで /loop で続けて。数時間たっても本当に行き詰まっていたら、止まって理由をまとめて。`
+- `/show-me-your-work 昨夜やったことを教えて。` 最初にAttentionセクションを読む。
+- `/ketchup` は、自分の最後のメッセージ以降にこのチャットで起きたことを伝え、自分の判断を待っている項目をすべて列挙する。
+- `/poteto-mode このキューをfull autopilotで進めて。各項目は独立している。`
+- `/poteto-mode この変更をautopilotで進めて。ただしマージはしないで。マージは私がする。`
+- `/reflect 次の実行で同じことを繰り返さないように、学んだことを残して。` 今後の判断を変える編集だけを承認する。
+- `/bro` は、直前の返答を平易な言葉で言い直す。

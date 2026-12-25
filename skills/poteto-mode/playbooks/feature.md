@@ -1,21 +1,21 @@
 ### Feature
 
-**You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.
+**設計はあなたが責任を持つ。計画し、レビューし、検証する。** 実装は任せる。主導権は手放さない。
 
-1. Trace the affected subsystem.
-2. `architect` for the shape.
-3. Write the throughput checkpoint as four todo items. A dimension that genuinely does not apply (single file, no fan-out) keeps its item with `n/a: <reason>` rather than being dropped:
-   - **Blocking first steps.** Gates run before fan-out.
-   - **Independent workstreams.** Disjoint files, services, or layers parallelize. Shared writes serialize.
-   - **Shared mutable state.** Default to splitting the target (the **separate-before-serializing-shared-state** principle skill). Serialize only for real invariants.
-   - **Smallest safe decomposition.** If one worker is best, name why.
-4. Delegate code-writing to a subagent using your configured feature model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, named data shape and its organizing structure per **principle-model-the-domain**, a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). Pick each subagent's reasoning level for the job, per the Subagents section. When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). A subagent forbidden to spawn satisfies this by owning the diff directly with the same review separation. No "standing by" reply that waits on a nested agent. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
-5. Verify on the matching surface. "Inconclusive" or wrong-surface is not a pass. Flag it.
-6. Rebase into small, ordered commits. Stack follow-ups.
-   Use the **sequence-verifiable-units** principle skill, building, verifying, and committing each small unit before the next.
-7. If the design is contested, `interrogate` before shipping.
-8. Run **Opening a PR**.
+1. 影響を受けるサブシステムをたどる。
+2. 形を決めるために `architect` を使う。
+3. throughput checkpoint を4つの todo 項目として書く。本当に当てはまらない側面(単一ファイル、並列化なし)も、項目を消さずに `n/a: <reason>` として残す。
+   - **先に済ませるブロッキング手順。** ゲートは、並列に分担させる前に実行する。
+   - **独立した作業の流れ。** 互いに重ならないファイル、サービス、レイヤーは並列化する。書き込み先を共有するものは直列化する。
+   - **共有された可変状態。** 既定では対象を分割する(**separate-before-serializing-shared-state** 原則スキル)。直列化するのは、本物の不変条件がある場合だけにする。
+   - **安全な最小の分割。** ワーカー1つが最善なら、その理由を明記する。
+4. コードを書く作業は、設定済みの feature モデル(既定は `claude-opus-5-5-xhigh-fast`)を使う subagent に、具体的な範囲を示して任せる。範囲には、ファイルパス、名前を付けたデータの形とそれを組織する構造(**principle-model-the-domain** に従い、散らばった真偽値より状態機械、分岐よりテーブルやレジストリ、形についての仮定の繰り返しより型付きモデルを、任せた先がロジックを書く前に選んでおく)、成功基準を含める。各 subagent の推論レベルは、Subagents セクションに従って仕事に合わせて選ぶ。実装に妥当な形が複数ありうる場合(エラー処理、抽象化レイヤー、テストの構造)は、代わりに **arena** スキルを通して任せ、ランナーに選択肢を洗い出させ、相互の判定で選択の質を守る。これは必須である。理由を付けて省く逃げ道はなく、Laziness Protocol もこれを上書きしない(得られるのはレビューの分離であり、行数の節約ではない)。起動を禁じられている subagent は、同じレビューの分離を保ったまま diff を直接受け持つことで、これを満たす。入れ子のエージェントを待つだけの「待機中」という返答をしない。編集は必要な箇所だけに絞り、上流に由来するファイルは原典に照らして確かめ直す。共有プリミティブの改善はすべての利用側に反映し、それぞれを検証する。コミットはこまめに行う。
+5. 対応するサーフェスで検証する。"Inconclusive" や、違うサーフェスでの確認は合格ではない。その旨を明示する。
+6. 小さく順序立ったコミットに rebase する。後続の作業はスタックする。
+   **sequence-verifiable-units** 原則スキルを使い、小さな単位ごとに、作り、検証し、コミットしてから次に進む。
+7. 設計に異論があるなら、リリースする前に `interrogate` を実行する。
+8. **Opening a PR** を実行する。
 
-Code-coupled work (one feature, one migration) goes to a single owner with the checkpoint inline. That owner fans out internally after the blocking phase. Parent-level fan-out is for slices that produce independent artifacts (audits, cross-subsystem investigations, competing experiments). Rewrite the checkpoint at phase boundaries. Spawn a fresh owner rather than chaining interrupts.
+コードが密に結び付いた作業(1つの機能、1つの移行)は1人の担当に渡し、checkpoint もその中に書く。その担当は、ブロッキングのフェーズが終わってから内部で並列化する。親エージェントのレベルで並列化するのは、独立した成果物を生む区分(監査、サブシステムをまたぐ調査、競合する実験)に限る。checkpoint はフェーズの境目で書き直す。割り込みを重ねるのではなく、新しい担当を起動する。
 
-**Reply:** what you built, what you chose and why, the throughput checkpoint, open decisions. Tables for design alternatives.
+**Reply:** 作ったもの、選んだものとその理由、throughput checkpoint、未決の判断。設計の選択肢は表で示す。

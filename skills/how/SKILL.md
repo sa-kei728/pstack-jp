@@ -1,21 +1,21 @@
 ---
 name: how
-description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+description: "「Xはどう動いている?」(\"how does X work\") という質問、変更前のコードの案内、配置・所有・レイヤーに関する質問(「これはどこに置くべき?」(\"where should this live\")、「どのパッケージの担当?」(\"which package owns this\")、「このレイヤーで合っている?」(\"is this the right layer\"))に使う。サブシステムのアーキテクチャ、実行時の流れ、新しく加わった人向けのメンタルモデルを説明する。設計の動機を知りたいときは why を使う。"
 disable-model-invocation: true
 ---
 
 # How
 
-Explore the codebase to answer "how does X work?" questions.
+コードベースを調べて、「Xはどう動いている?」という質問に答える。
 
-If the scope is ambiguous, state your interpretation and explore. The user can redirect.
+範囲が曖昧なら、自分の解釈を述べたうえで調べる。ユーザーは後から方向を変えられる。
 
 ## 1. Explain
 
-Spawn one read-only general-purpose subagent that explores and explains in one pass: `Task` with `subagent_type: generalPurpose` and `readonly: true` in Cursor, `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. If your harness has no subagent tool, as in Pi without an extension, do the exploring and writing yourself. Give it the user's question and this brief:
+調査と説明を一度で行う、読み取り専用の汎用subagentを1つ起動する。Cursorでは `subagent_type: generalPurpose` と `readonly: true` を指定した `Task`、Claude Codeでは `Agent`(`subagent_type: general-purpose`)、OpenCodeでは `task`(`subagent_type: general`)、Codexでは `spawn_agent` を使う。拡張機能のないPiのように、ハーネスにsubagentのツールがなければ、調査と執筆を自分で行う。subagentには、ユーザーの質問と次の指示文を渡す。
 
-> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
+> あなたは、シニアエンジニアに向けてアーキテクチャの説明を書く。コードベースを調査し、この領域に詳しくないシニアエンジニアが読めば、確かなメンタルモデルを得られる説明を書く。読み手が自信を持ってこの領域の作業を始められるくらい、アーキテクチャを十分に理解できるようにする。あなたにはコードベースの読み取り専用アクセスがある。
 
 ## 2. Present
 
-Present the subagent's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
+subagentの出力を提示する。分かりやすくしたり、会話の文脈を補ったりする軽い編集はしてよい。大幅に書き直さない。

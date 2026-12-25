@@ -1,14 +1,14 @@
 ---
 name: principle-explain-the-number
-description: "Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think."
+description: "測定する前と、測定した数値(高速化、性能の低下、スループット、レイテンシ、evalの結果)を信じる、報告する、それに基づいて動く前に適用する。何がその数値を制限しているかを突き止め、測ったつもりの作業とは別のものを測っていた可能性を排除する。"
 disable-model-invocation: true
 ---
 
 # Explain the Number
 
-- **Write the decision before you run.** Name the result that would change it, and the noise floor. Stop when the run-to-run spread is larger than the effect.
-- **Ask "why not double?"** Name the resource or code path that bounds the result, from a profile or counters taken during a run. A guess from reading the code is not a limiter.
-- **List what else the number could be measuring** (errors, skipped or cached work, code that never ran, an untuned side, noise, a piece too small to matter) and rule out each one with evidence.
-- **Keep the run count, the spread, and the limiter with the number.**
+- **実行する前に、判断を書いておく。** どんな結果なら判断が変わるかと、ノイズの下限を明記する。実行ごとのばらつきが効果より大きければ、そこで止める。
+- **「なぜ2倍ではないのか」と問う。** 結果の上限を決めているリソースやコードの経路を、実行中に取ったプロファイルやカウンターから特定する。コードを読んで立てた推測は、制限要因の特定にはならない。
+- **その数値が、ほかに何を測っている可能性があるかを列挙し**(エラー、省略またはキャッシュされた作業、一度も実行されなかったコード、片側だけ調整不足、ノイズ、小さすぎて影響しない部分)、1つずつ証拠を示して排除する。
+- **実行回数、ばらつき、制限要因を、数値と一緒に残す。**
 
-For a performance number, run the [benchmark-checklist](../benchmark-checklist/SKILL.md) skill. For an eval result, ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters.
+性能の数値なら、[benchmark-checklist](../benchmark-checklist/SKILL.md) スキルを実行する。evalの結果なら、すべての実行がタスクをこなしたか、試行やモデルが変わっても差が保たれるか、そのシナリオに意味があるかを問う。

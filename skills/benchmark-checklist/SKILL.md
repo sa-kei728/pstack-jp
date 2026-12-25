@@ -1,39 +1,39 @@
 ---
 name: benchmark-checklist
-description: "Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured."
+description: "性能の測定値を報告したり、それをもとに行動したりする前に吟味する(制限要因、チューニング、限界値、エラー、再現性、重要性、処理が実際に行われたか)。ベンチマークを実行したときや、自分で測った高速化や性能低下を報告するときに使う。"
 disable-model-invocation: true
 ---
 
 # Benchmark checklist
 
-Use this when you produce a performance number: a PR's before and after, a regression claim, a hillclimb harness, or a library or config choice. Answer each question with evidence from a run, not a guess about the code.
+性能の数値を出すときに使う。PR の変更前後の比較、性能低下の主張、hillclimb のハーネス、ライブラリや設定の選択などが当てはまる。それぞれの問いには、コードからの推測ではなく、実行から得た証拠で答える。
 
-For a quick ballpark the user asked for, one run is enough. Still check questions 4 and 7, and say that it is one run. Skip the rest unless that run looks wrong. A choice between options is never a ballpark.
+ユーザーがおおまかな目安を求めただけなら、実行は1回で足りる。その場合も問い4と問い7は確認し、1回だけの実行であることを伝える。その実行結果がおかしく見えないかぎり、残りは省く。選択肢の中から選ぶための測定は、決して目安では済まない。
 
 ## Before you run anything
 
-- Write down the claim you expect to make, in the words you would ship ("export is 30% faster at p50 on the 60k-row dataset"). The questions test that sentence.
-- Read the measurement script. Note what it times, counts, and ignores.
-- Check the load average with `uptime` and the core count with `nproc`. If the machine is busy, find out what is running. If you cannot stop it, interleave the sides so both see the same noise, and say so in the report.
+- これから主張するつもりの内容を、リリース時に使う言葉そのままで書き出す(「6万行のデータセットで、エクスポートが p50 で30%速い」)。以下の問いは、その一文を試すものである。
+- 測定スクリプトを読む。何の時間を測り、何を数え、何を無視しているかを書き留める。
+- `uptime` でロードアベレージを、`nproc` でコア数を確認する。マシンが混んでいたら、何が動いているかを調べる。止められなければ、比較する各側を交互に実行して同じノイズを受けるようにし、そのことを報告に書く。
 
 ## The questions
 
-1. **Why not double?** Name the limiter. Profile in a run you do not report, because profilers and tracers slow the work down. Use CPU per process (`top`, `pidstat`), a runtime profiler (`node --cpu-prof`, `py-spy`, `perf`), I/O wait, and syscall counts (`strace -c` on Linux), then map the hot spot to source. Watch the load generator too: if it saturates first, you measured the load generator. If a change did not move the number, the limiter explains why, so find it before you call the change useless.
-2. **Was it tuned?** Run every side the way production runs it: release builds, production flags and env, batching and transaction settings, connection pools, caches as warm or cold as production sees them, and the same versions and data. If one side runs on defaults, you compared configurations, not implementations. A limiter that is a setting (a commit per row, a debug build, a missing index) means that side is untuned. Tune it and measure again before you pick a winner. If you cannot tune it, do not pick a winner from that run. When the user is choosing what to adopt, narrowing the claim to the code as it ships today does not fix this, because they adopt the option, not today's settings.
-3. **Did it break limits?** Do the arithmetic. Compare bytes per second with disk and network bandwidth, operations per second times cost per operation with your cores, and the time saved with the time the changed piece took. Removing a piece that takes 10% of the run can make the run at most about 11% faster. A result past a limit measured something other than the work, such as a cache, a no-op, or a bug.
-4. **Did it error?** Count failures and non-success responses, and check that outputs are correct, not just present. Rejections are often fast, and timeouts and retries are slow. If the script does not count errors, add the count.
-5. **Does it reproduce?** Run each side at least 5 times, alternating (A, B, A, B, and so on) so warmup, lazy initialization, caches, and drift favor neither. Report the median and range. A gap smaller than the run-to-run variation is no measurable difference. When the call is close, use a rank-sum test or the harness's own statistics.
-6. **Does it matter?** Next to any micro result, measure the end-to-end path a user waits on, with realistic data sizes and concurrency, and report the micro result as a share of the whole. A helper that takes 1% of a request can make the request at most 1% faster, however fast the helper gets.
-7. **Did it even happen?** Confirm the work ran inside the timed region: the request reached the server, the rows were written, the bytes were read, and the code used the result. Lazy code (generators nobody iterates, promises nobody awaits, results the JIT can discard) and timeouts produce numbers for work that never happened.
+1. **Why not double?(なぜ2倍にならないのか)** 制限要因を名指しする。プロファイラやトレーサーは処理を遅くするので、プロファイルは報告に使わない実行で取る。プロセスごとの CPU(`top`、`pidstat`)、ランタイムのプロファイラ(`node --cpu-prof`、`py-spy`、`perf`)、I/O 待ち、システムコールの回数(Linux では `strace -c`)を使い、ホットスポットをソースに対応づける。負荷生成側も見張る。そちらが先に飽和したなら、測ったのは負荷生成側である。変更しても数値が動かなかったときは、制限要因がその理由を説明する。変更を無駄と断じる前に、制限要因を見つける。
+2. **Was it tuned?(チューニングしたか)** どの側も、本番と同じやり方で動かす。リリースビルド、本番のフラグと環境変数、バッチ処理とトランザクションの設定、コネクションプール、本番と同じ程度に温まった、または冷えたキャッシュ、同じバージョンと同じデータを使う。片側だけが既定値で動いているなら、比べたのは実装ではなく設定である。制限要因が設定(1行ごとのコミット、デバッグビルド、欠けているインデックス)なら、その側はチューニングされていない。チューニングして測り直してから、勝者を選ぶ。チューニングできなければ、その実行からは勝者を選ばない。ユーザーが何を採用するかを選んでいる場合、主張を「今日リリースされている状態のコード」に狭めても、この問題は解決しない。ユーザーが採用するのは選択肢そのものであって、今日の設定ではないからである。
+3. **Did it break limits?(限界を超えていないか)** 計算する。1秒あたりのバイト数をディスクやネットワークの帯域と、1秒あたりの操作数に1操作あたりのコストを掛けたものをコア数と、短縮された時間を変更した部分にかかっていた時間と比べる。実行時間の10%を占める部分を取り除いても、全体は最大で約11%しか速くならない。限界を超えた結果が測っていたのは、本来の処理ではなく、キャッシュ、何もしない処理、バグなど別のものである。
+4. **Did it error?(エラーは出ていないか)** 失敗と、成功以外の応答を数える。出力があることだけでなく、正しいことも確認する。拒否はたいてい速く、タイムアウトとリトライは遅い。スクリプトがエラーを数えていなければ、数える処理を加える。
+5. **Does it reproduce?(再現するか)** 各側を少なくとも5回、交互に(A、B、A、B、…)実行し、ウォームアップ、遅延初期化、キャッシュ、時間経過による変動がどちらにも有利に働かないようにする。中央値と範囲を報告する。実行ごとのばらつきより小さい差は、測定できる差ではない。きわどいときは、順位和検定か、ハーネス自身の統計を使う。
+6. **Does it matter?(重要か)** マイクロベンチマークの結果には必ず、ユーザーが待つ経路の端から端までの測定を、現実的なデータ量と並行数で添え、マイクロベンチマークの結果が全体に占める割合を報告する。リクエストの1%を占めるヘルパーは、どれだけ速くなっても、リクエストを最大で1%しか速くできない。
+7. **Did it even happen?(そもそも処理は行われたか)** 時間を測っている区間の中で処理が行われたことを確認する。リクエストがサーバーに届いた、行が書き込まれた、バイトが読み込まれた、コードが結果を使った、といったことである。遅延評価のコード(誰も反復しないジェネレーター、誰も await しない promise、JIT が捨てられる結果)やタイムアウトは、行われていない処理の数値を生む。
 
 ## Report
 
-- Lead with the verdict: faster, slower, no measurable difference, or inconclusive.
-- Give the number with its unit, the run count, the range, and the limiter. For example, "p50 41 ms → 33 ms, median of 7 runs per side, range 32 to 35 ms after, bound by JSON parsing on one core."
-- Call the verdict inconclusive when you claim a difference but cannot name the limiter, when a side ran untuned, or when you could not check questions 4 and 7. Name the gap.
-- Keep a PR body to one primary number. Put the runs, range, and limiter evidence in a linked artifact or notes file.
+- 判定から書き始める。faster(速い)、slower(遅い)、no measurable difference(測定できる差なし)、inconclusive(結論が出ない)のいずれかである。
+- 数値には、単位、実行回数、範囲、制限要因を添える。例: 「p50 41 ms → 33 ms、各側7回の中央値、変更後の範囲は32〜35 ms、制限要因は1コアでの JSON パース」。
+- 差があると主張しながら制限要因を名指しできないとき、チューニングされていない側があるとき、問い4と問い7を確認できなかったときは、判定を inconclusive とする。何が欠けているかを名指しする。
+- PR 本文に載せる主要な数値は1つに絞る。各回の結果、範囲、制限要因の証拠は、リンク先の成果物かメモのファイルに置く。
 
 ## Other perf material
 
-- Vet the **Perf issue** playbook's baseline before the playbook plans from it, and every number after that.
-- Vet the **Hillclimb** playbook's harness before it is frozen. The frozen harness then prints error and work counts, so each keep-or-revert checks questions 4 and 7 for free.
+- **Perf issue** playbook のベースラインは、playbook がそれをもとに計画を立てる前に吟味する。その後の数値もすべて吟味する。
+- **Hillclimb** playbook のハーネスは、凍結する前に吟味する。そうすれば、凍結したハーネスがエラー数と処理数を出力するので、残すか戻すかを決めるたびに、問い4と問い7を追加の手間なしで確認できる。
