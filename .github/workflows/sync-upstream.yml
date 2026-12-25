@@ -1,0 +1,129 @@
+# 本家 backnotprop/pstack を upstream/main にミラーし、日本語化して main に取り込む。
+# 仕組みと初期設定は .github/sync/README.md を参照。
+name: 本家の取り込み
+
+on:
+  schedule:
+    - cron: "17 18 * * 0" # 毎週月曜 03:17 JST
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sync-upstream
+
+jobs:
+  mirror:
+    name: upstream/main を更新
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      main: ${{ steps.mirror.outputs.main }}
+      up: ${{ steps.mirror.outputs.up }}
+      needed: ${{ steps.mirror.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - id: mirror
+        env:
+          UPSTREAM_URL: https://github.com/backnotprop/pstack.git
+        run: |
+          git fetch --no-tags "$UPSTREAM_URL" main
+          up=$(git rev-parse FETCH_HEAD)
+          main=$(git rev-parse HEAD)
+          # 完全なミラーなので、本家が履歴を書き換えた場合もそのまま追従する。
+          git push origin "+$up:refs/heads/upstream/main"
+          if git merge-base --is-ancestor "$up" "$main"; then needed=false; else needed=true; fi
+          {
+            echo "main=$main"
+            echo "up=$up"
+            echo "needed=$needed"
+          } >> "$GITHUB_OUTPUT"
+          echo "本家: \`$up\` / main への取り込み: $needed" >> "$GITHUB_STEP_SUMMARY"
+
+  # 本家の文章を読むエージェントが動くジョブ。リポジトリへの書き込み権限は渡さない。
+  localize:
+    name: 日本語化
+    needs: mirror
+    if: needs.mirror.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      MAIN: ${{ needs.mirror.outputs.main }}
+      UP: ${{ needs.mirror.outputs.up }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.mirror.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        run: python3 .github/sync/sync.py plan "$MAIN" "$UP"
+      - name: 認証情報の確認
+        if: steps.plan.outputs.agent == 'true'
+        env:
+          HAS_AUTH: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          if [ "$HAS_AUTH" != true ]; then
+            echo "::error::Secrets に CLAUDE_CODE_OAUTH_TOKEN か ANTHROPIC_API_KEY を登録してください (.github/sync/README.md)"
+            exit 1
+          fi
+      - name: エージェントで日本語化
+        if: steps.plan.outputs.agent == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            .github/sync/LOCALIZATION.md を読み、その手順と方針に従って、
+            .sync-work/targets.md に載っている全ファイルを日本語化してください。
+          claude_args: |
+            --model opus
+            --permission-mode acceptEdits
+            --tools "Read,Edit,Write,Glob,Grep"
+      - name: マージコミットを作成して検査
+        run: |
+          commit=$(python3 .github/sync/sync.py commit "$MAIN" "$UP")
+          python3 .github/sync/sync.py check "$MAIN" "$UP" "$commit"
+          git update-ref refs/heads/sync-result "$commit"
+          git bundle create "$RUNNER_TEMP/sync.bundle" sync-result "^$MAIN" "^$UP"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sync-bundle
+          path: ${{ runner.temp }}/sync.bundle
+          retention-days: 7
+
+  publish:
+    name: main に反映
+    needs: [mirror, localize]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      MAIN: ${{ needs.mirror.outputs.main }}
+      UP: ${{ needs.mirror.outputs.up }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.mirror.outputs.main }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: sync-bundle
+          path: ${{ runner.temp }}/bundle
+      - run: |
+          git fetch --no-tags "$RUNNER_TEMP/bundle/sync.bundle" refs/heads/sync-result
+          commit=$(git rev-parse FETCH_HEAD)
+          # 前のジョブの結果は信用せず、main 側のスクリプトでもう一度検査する。
+          python3 .github/sync/sync.py check "$MAIN" "$UP" "$commit"
+          # 実行中に main が進んでいたら push は拒否される。その場合は再実行する。
+          git push origin "$commit:refs/heads/main"
+          git log -1 --format='%B' "$commit" >> "$GITHUB_STEP_SUMMARY"
